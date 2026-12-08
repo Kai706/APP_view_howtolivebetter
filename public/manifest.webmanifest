@@ -1,18 +1,36 @@
 {
-  "name": "高性价比人生指南",
-  "short_name": "人生指南",
-  "description": "785 条建议，每条写明花掉什么、换回什么、证据有多硬。可检索、筛选、收藏、自查，断网也能看。",
+  "name": "人生指南 - 马来西亚版本",
+  "short_name": "人生指南 MY",
+  "description": "马来西亚篇 112 条加原书 785 条，每条写明花掉什么、换回什么、证据有多硬。可检索、筛选、收藏、自查，断网也能看。",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f3f5f2",
-  "theme_color": "#284a7c",
-  "categories": ["books", "health", "lifestyle", "education"],
+  "background_color": "#f4f4f1",
+  "theme_color": "#1f2a6b",
+  "categories": [
+    "books",
+    "health",
+    "lifestyle",
+    "education"
+  ],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

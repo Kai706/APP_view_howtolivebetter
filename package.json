@@ -1,7 +1,7 @@
 {
   "name": "app-view-howtolivebetter",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "upstream": "git clone --depth 1 https://github.com/eternity4719/HowToLiveBetter.git upstream || git -C upstream pull --depth 1",
@@ -27,7 +27,7 @@
     "sharp": "^0.35.6",
     "vite": "^8.4.1"
   },
-  "description": "《高性价比人生指南》的手机 App：离线阅读、检索筛选、收藏清单、生活自查。网页版 + 安卓 APK。",
+  "description": "人生指南 - 马来西亚版本：《高性价比人生指南》加马来西亚篇的手机 App。离线阅读、检索筛选、收藏清单、生活自查。网页版 + 安卓 APK。",
   "license": "MIT",
   "engines": {
     "node": ">=24"

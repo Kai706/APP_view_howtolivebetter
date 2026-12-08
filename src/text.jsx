@@ -1,9 +1,11 @@
 // 把正文里的一行字渲染出来：加粗、链接、裸网址、「见第 8 节第 17 条」这种指路、检索词高亮。
-import { getData } from './data.js';
+import { getData, MY_OFFSET } from './data.js';
 import { openPeek } from './peek.js';
 
 const NUMS = '[\\d、]+(?:\\s*到\\s*\\d+)?';
-const XREF = `第\\s*(\\d+)\\s*节第\\s*(${NUMS})\\s*条|本节第\\s*(${NUMS})\\s*条|第\\s*(${NUMS})\\s*条|第\\s*([\\d、]+)\\s*节`;
+// 「马来西亚篇第 3 节第 5 条」指马来西亚篇；「原书第 13 节」或不带前缀的指原书
+const XREF = `(马来西亚篇|原书)?第\\s*(\\d+)\\s*节第\\s*(${NUMS})\\s*条|本节第\\s*(${NUMS})\\s*条|第\\s*(${NUMS})\\s*条|(马来西亚篇|原书)?第\\s*([\\d、]+)\\s*节`;
+const secOf = (prefix, n) => (prefix === '马来西亚篇' ? +n + MY_OFFSET : +n);
 const MD_LINK = '\\[([^\\]\\n]+)\\]\\(([^)\\s]+)\\)';
 const URL = "<?(https?:\\/\\/[A-Za-z0-9\\-._~:\\/?#\\[\\]@!$&'()*+,=%]+)>?";
 const BOLD = '\\*\\*((?:\\\\\\*|[^*\\n])+)\\*\\*';
@@ -54,9 +56,9 @@ function xrefs(s, ctx, out) {
   let last = 0, m;
   while ((m = XREF_RE.exec(s))) {
     let keys;
-    if (m[5] != null) keys = m[5].split('、').map(x => x.trim()).filter(x => d?.secs.has(+x)).map(x => 's' + x);
-    else if (m[1] != null) keys = xrefKeys(m[1], m[2]);
-    else if (ctx.sec) keys = xrefKeys(ctx.sec, m[3] ?? m[4]);
+    if (m[7] != null) keys = m[7].split('、').map(x => secOf(m[6], x.trim())).filter(x => d?.secs.has(x)).map(x => 's' + x);
+    else if (m[2] != null) keys = xrefKeys(secOf(m[1], m[2]), m[3]);
+    else if (ctx.sec) keys = xrefKeys(ctx.sec, m[4] ?? m[5]);
     else keys = [];
     if (!keys.length) continue;
     highlight(s.slice(last, m.index), ctx.terms, out);

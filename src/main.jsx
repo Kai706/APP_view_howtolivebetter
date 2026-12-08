@@ -22,7 +22,7 @@ function useTheme() {
     const apply = () => {
       const dark = settings.theme === 'dark' || (settings.theme === 'auto' && mq.matches);
       root.dataset.theme = dark ? 'dark' : 'light';
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#151b1e' : '#f3f5f2');
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#111218' : '#f4f4f1');
       // 安卓状态栏的字跟着 App 的深浅色走：深色页面配浅色字
       if (isNative()) SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {});
     };
@@ -32,6 +32,22 @@ function useTheme() {
   }, [settings.theme]);
   useEffect(() => { document.documentElement.dataset.font = settings.font; }, [settings.font]);
 }
+
+// 开场动画写在 index.html 里。正文载入好、动画也放完了才收起；点一下可以提前跳过
+const splash = document.getElementById('splash');
+const SPLASH_MS = 1900;
+let splashReady = false;
+function hideSplash() {
+  if (!splash || splash.dataset.done) return;
+  splash.dataset.done = '1';
+  splash.classList.add('out');
+  setTimeout(() => splash.remove(), 900);
+}
+function splashWhenReady() {
+  splashReady = true;
+  setTimeout(hideSplash, Math.max(0, SPLASH_MS - performance.now()));
+}
+splash?.addEventListener('click', () => { if (splashReady) hideSplash(); });
 
 function Page({ d, route }) {
   const [a, b, c] = route.path;
@@ -55,7 +71,7 @@ function App() {
   const route = useRoute();
   const [d, setD] = useState(null);
   const [err, setErr] = useState(null);
-  const tryLoad = () => { setErr(null); loadData().then(setD, setErr); };
+  const tryLoad = () => { setErr(null); loadData().then(setD, setErr).finally(splashWhenReady); };
   useEffect(tryLoad, []);
   // 换页回到顶部（条目页自己处理）
   useEffect(() => { if (route.path[0] !== 'e') scrollTo(0, 0); }, [route.path.join('/')]);
@@ -64,7 +80,7 @@ function App() {
     <p>{navigator.onLine ? `出错原因：${err.message}` : '设备没有联网。第一次打开要联网载入一次，之后断网也能看。'}</p>
     <button type="button" class="btn primary" onClick={tryLoad}>再试一次</button>
   </Empty></div></main>;
-  if (!d) return <main class="app"><div class="loading" role="status"><span class="seal seal-A seal-l">A</span><p>正在载入全书</p></div></main>;
+  if (!d) return <main class="app"><div class="loading" role="status"><span class="seal seal-A seal-l">A</span><p>正在载入</p></div></main>;
 
   return <>
     <main class="app" key={route.path[0] || 'home'}><Page d={d} route={route} /></main>

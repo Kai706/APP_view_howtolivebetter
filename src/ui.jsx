@@ -1,6 +1,6 @@
 // 通用小部件：证据印章、成本格子、条目行、账目表、顶栏、底栏、弹层、提示
 import { useEffect, useState } from 'preact/hooks';
-import { getData, plain, LENS, MONEY, WILL, COST_LEVEL, LEVEL_N, GRADE_TEXT, WHO_LABEL } from './data.js';
+import { getData, plain, LENS, MONEY, WILL, COST_LEVEL, LEVEL_N, GRADE_TEXT, WHO_LABEL, isMy, secNo, secLabel, refLabel } from './data.js';
 import { entryHref, secHref, back } from './router.js';
 import { usePeek, closePeek } from './peek.js';
 import { useStore, PLAN_NAME } from './store.js';
@@ -31,14 +31,36 @@ export const TONES = [
   ['#f8e3a3', '#6a4d0c'], ['#cdebd9', '#1d5a3e'], ['#ddd7fa', '#3e3490'], ['#f9d2c6', '#883322'],
   ['#cfe6f7', '#1c4d71'], ['#dee8c8', '#45551e'], ['#f6d4e2', '#792851'], ['#ebe0d3', '#5b4531'],
 ];
-export const tone = n => TONES[(n - 1) % TONES.length];
+// 马来西亚篇用国旗上的四种颜色：页面底色用浅的，书封用深的
+export const MY_TONES = [
+  ['#dfe3f8', '#1f2a6b', '#1f2a6b', '#ffd75e'], ['#f9dcd6', '#8f2219', '#b8322a', '#fff1dc'],
+  ['#fbe9b0', '#5c4407', '#f6c744', '#2a2460'], ['#d3ece4', '#0f5a4d', '#0f6b5c', '#f3e9c6'],
+];
+export const tone = n => (isMy(n) ? MY_TONES[(secNo(n) - 1) % MY_TONES.length] : TONES[(n - 1) % TONES.length]);
 export const toneStyle = n => ({ '--c-bg': tone(n)[0], '--c-ink': tone(n)[1] });
+
+// 大红花（bunga raya）：马来西亚的国花，五片花瓣。马来西亚篇的记号
+const PETALS = [0, 72, 144, 216, 288];
+export function Hibiscus({ class: cls = '' }) {
+  return (
+    <svg class={`hibiscus ${cls}`} viewBox="-50 -50 100 100" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      {PETALS.map(a => <path transform={`rotate(${a})`} d="M0 -7C-17 -14 -21 -35 0 -45C21 -35 17 -14 0 -7Z" />)}
+      <circle r="3.2" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+// 版本印：朱红的章，跟证据印章是一套
+export function EditionStamp({ small }) {
+  return <span class={`stamp ${small ? 'stamp-s' : ''}`}>马来西亚版本</span>;
+}
 
 // 书封：一节就是一本小书
 export function Cover({ s, size = 'm' }) {
   return (
-    <span class={`cover cover-${size}`} style={toneStyle(s.n)} aria-hidden="true">
-      <span class="cover-no">{s.n}</span>
+    <span class={`cover cover-${size} ${isMy(s.n) ? 'cover-my' : ''}`} style={isMy(s.n) ? { '--c-bg': tone(s.n)[2], '--c-ink': tone(s.n)[3] } : toneStyle(s.n)} aria-hidden="true">
+      {isMy(s.n) && <Hibiscus />}
+      <span class="cover-no">{secNo(s.n)}</span>
       <span class="cover-t">{s.title}</span>
     </span>
   );
@@ -82,7 +104,7 @@ export function EntryRow({ e, terms, showSec = false, note }) {
     <a class={`row ${showSec ? 'with-sec' : ''} ${read ? 'is-read' : ''}`} href={entryHref(e.s, e.n)}>
       {!showSec && <span class="row-no" title={read ? '读过' : undefined}>{read ? <Icon.done /> : e.n}</span>}
       <div class="row-body">
-        {showSec && <div class="row-ref"><i class="dot" style={{ background: tone(e.s)[0] }} />第 {e.s} 节第 {e.n} 条{read ? '，读过' : ''}</div>}
+        {showSec && <div class="row-ref"><i class="dot" style={{ background: tone(e.s)[0] }} />{refLabel(e)}{read ? '，读过' : ''}</div>}
         <h3 class="row-title"><Rich text={e.title} xref={false} terms={terms} /></h3>
         {e.human && <p class="row-human"><Rich text={e.human} xref={false} terms={terms} /></p>}
         <div class="row-meta">
@@ -91,6 +113,7 @@ export function EntryRow({ e, terms, showSec = false, note }) {
           <span class="tag">{MONEY[e.money]}</span>
           {e.will && <span class="tag">{WILL[e.will]}</span>}
           {e.dispute && <span class="tag warn">有争议</span>}
+          {e.region === 'cn' && <span class="tag cn">讲中国制度</span>}
           {st.fav[e.key] && <span class="tag mine">已收藏</span>}
           {plan && <span class={`tag mine plan-${plan}`}>{PLAN_NAME[plan]}</span>}
           {note && <span class="tag">{note}</span>}
@@ -196,11 +219,11 @@ export function PeekSheet() {
           {p.keys.map(k => {
             if (k[0] === 's') {
               const s = d.secs.get(+k.slice(1));
-              return <a class="peek-item" href={secHref(s.n)}><small>第 {s.n} 节，共 {s.count} 条</small><strong>{s.title}</strong><span class="go">打开这一节</span></a>;
+              return <a class="peek-item" href={secHref(s.n)}><small>{secLabel(s.n)}，共 {s.count} 条</small><strong>{s.title}</strong><span class="go">打开这一节</span></a>;
             }
             const e = d.items.get(k);
             return <a class="peek-item" href={entryHref(e.s, e.n)}>
-              <small>第 {e.s} 节第 {e.n} 条</small>
+              <small>{refLabel(e)}</small>
               <strong>{plain(e.title)}</strong>
               {e.human && <p>{plain(e.human)}</p>}
               <span class="go">打开这一条</span>

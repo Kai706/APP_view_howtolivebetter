@@ -582,3 +582,46 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1
   .lens-chips, .shelf, .tabs, .active-chips { margin-left: -1.6rem; margin-right: -1.6rem; padding-left: 1.6rem; padding-right: 1.6rem; }
   .sec-hero { grid-template-columns: 9rem minmax(0, 1fr); }
 }
+
+/* ---------- 马来西亚版本 ---------- */
+/* 版本印：朱红的章，和证据印章一套。全 App 只有它是斜的 */
+.stamp {
+  display: inline-block; flex: none; transform: rotate(-4deg);
+  font: 800 .78rem/1.2 var(--serif); letter-spacing: .1em; white-space: nowrap;
+  color: var(--seal); border: 2px solid var(--seal); border-radius: 5px;
+  padding: .2rem .42rem .2rem .52rem;
+  outline: 1px solid color-mix(in srgb, var(--seal) 55%, transparent); outline-offset: 2px;
+}
+.stamp-s { font-size: .66rem; border-width: 1.5px; padding: .12rem .3rem .12rem .38rem; outline: 0; }
+.brand { display: flex; align-items: center; gap: .85rem; flex-wrap: wrap; }
+.brand > span:first-child { font-family: var(--serif); font-size: 2rem; letter-spacing: .04em; }
+
+.hibiscus { display: block; }
+.cover-my::after { display: none; }
+.cover-my .hibiscus { position: absolute; right: -18%; top: 3%; width: 70%; color: color-mix(in srgb, var(--c-ink) 62%, transparent); }
+.cover-my.cover-s .hibiscus { display: none; }
+.cover-my .cover-t { border-top-color: color-mix(in srgb, var(--c-ink) 55%, transparent); }
+
+.chip-my { border-color: color-mix(in srgb, var(--seal) 55%, transparent); color: var(--seal); font-weight: 700; }
+.tag.cn { background: transparent; box-shadow: inset 0 0 0 1px var(--rule); color: var(--ink-3); }
+
+.group-head { margin: 1.7rem 0 .9rem; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .75rem; }
+.group-head:first-of-type { margin-top: .4rem; }
+.group-head h2 { font-size: 1.3rem; font-weight: 800; }
+.group-head p { flex-basis: 100%; font-size: .84rem; line-height: 1.7; color: var(--ink-2); }
+
+/* 条目页上「在马来西亚」的提示 */
+.local { margin: 1.1rem 0 0; padding: .95rem 1rem 1rem; border-radius: var(--r-lg); background: color-mix(in srgb, var(--seal) 8%, var(--sheet)); }
+.local-h { display: flex; align-items: center; gap: .5rem; color: var(--seal); }
+.local-h .hibiscus { width: 1.35rem; height: 1.35rem; flex: none; stroke-width: 5; }
+.local-h b { font-size: .98rem; }
+.local > p { font-size: .86rem; line-height: 1.7; color: var(--ink-2); margin-top: .35rem; }
+.local > p.local-l { color: var(--ink); font-weight: 700; margin-top: .7rem; }
+.local-a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .1rem .6rem; margin-top: .5rem; padding: .7rem .85rem; border-radius: var(--r-sm); background: var(--sheet); color: var(--ink); }
+.local-a small { grid-column: 1; font-size: .72rem; color: var(--ink-3); }
+.local-a span { grid-column: 1; font: 700 .95rem/1.5 var(--serif); }
+.local-a svg { grid-column: 2; grid-row: 1 / span 2; width: 1.05rem; height: 1.05rem; color: var(--ink-3); }
+.field.origin .local-a { background: var(--paper); }
+.field.origin .local-a:first-of-type { margin-top: 0; }
+.sec-hero .cover-my .hibiscus, .cover-my.cover-m .hibiscus { color: color-mix(in srgb, var(--c-ink) 42%, transparent); }
+.sec-hero .cover-my .hibiscus { width: 58%; right: -14%; top: 2%; }

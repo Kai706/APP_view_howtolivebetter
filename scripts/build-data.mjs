@@ -9,6 +9,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve, dirname, basename } from 'node:path';
 import { execSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
 import { splitGain, splitSrc } from './lib/split-items.mjs';
 
@@ -56,14 +57,14 @@ const ratioOf = (cs, level) => level === '大' ? (cs === 0 ? '极高' : cs <= 2 
 
 const sections = [];
 const entries = [];
-for (const t of toc) {
-  const md = read(t.file);
+// t: { file, summary, lens }；md: 这一节的 markdown；offset: 节号加多少（马来西亚篇用 100，免得跟原书撞号）
+function parseSection(t, md, offset = 0, extra = {}) {
   let sec = null, e = null;
   for (const raw of md.split('\n')) {
     const line = raw.trimEnd();
     let m;
     if ((m = /^#{1,2} (\d+)\. (.+)$/.exec(line))) {
-      sec = { n: +m[1], title: m[2].trim(), summary: t.summary, lens: t.lens, file: t.file, intro: [], count: 0 };
+      sec = { n: +m[1] + offset, title: m[2].trim(), summary: t.summary, lens: t.lens, file: t.file, intro: [], count: 0, ...extra };
       sections.push(sec); e = null; continue;
     }
     if (/^#{1,2} /.test(line)) { sec = null; e = null; continue; }
@@ -71,6 +72,7 @@ for (const t of toc) {
     if ((m = /^### (\d+)\. (.+)$/.exec(line))) {
       e = { s: sec.n, n: +m[1], title: m[2].trim(), cost: '', human: '', gain: '', grade: '', src: '', note: '',
         money: '', time: '', will: '', level: '', lens: '', who: [] };
+      if (extra.region) e.region = extra.region;
       entries.push(e); sec.count++; continue;
     }
     if ((m = /^<!--\s*成本标签:\s*(.*?)\s*-->/.exec(line)) && e) {
@@ -80,6 +82,10 @@ for (const t of toc) {
         else if (k === '收益') e.level = v; else if (k === '口径') e.lens = v;
         else if (k === '人群') e.who = v.split(',').map(g => g.split('+'));
       }
+      continue;
+    }
+    if ((m = /^<!--\s*对应原书:\s*(.*?)\s*-->/.exec(line)) && e) {
+      e.replaces = m[1].split(/[,，\s]+/).filter(k => /^\d+-\d+$/.test(k));
       continue;
     }
     if (e) {
@@ -95,6 +101,43 @@ for (const t of toc) {
   }
 }
 
+// ---------- 马来西亚篇：本仓库 content/my/ 里自己写的内容，排在原书前面 ----------
+const MY_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../content/my');
+const MY_OFFSET = 100;
+let myCount = 0;
+if (existsSync(resolve(MY_DIR, 'sections.json'))) {
+  for (const t of JSON.parse(readFileSync(resolve(MY_DIR, 'sections.json'), 'utf8'))) {
+    const md = readFileSync(resolve(MY_DIR, t.file), 'utf8').replace(/\r\n/g, '\n');
+    parseSection({ ...t, file: `content/my/${t.file}` }, md, MY_OFFSET, { region: 'my' });
+  }
+  myCount = entries.length;
+}
+for (const t of toc) parseSection(t, read(t.file));
+
+// ---------- 原书里讲中国大陆制度的条目：标出来，并指到马来西亚篇里对应的条目 ----------
+// 只看标题、说人话、成本三栏。备注和来源里提到中国的法条很常见，不算。
+const CN_SYS = /全国人大|国务院|民法典|劳动法|劳动合同法|劳动仲裁|仲裁委|消费者权益保护法|治安管理|刑法|道路交通安全法|个人所得税|个税|社保|医保|公积金|五险一金|新农合|城乡居民|养老保险|失业保险金|失业金|生育津贴|工伤认定|工伤保险|经济补偿|N\+1|2N|派出所|公安|居委会|村委会|街道办|法院|检察院|信访|卫健委|药监局|市场监管|银保监|金融监管总局|人民银行|征信中心|存款保险|国家反诈|反诈中心|96110|1231[05]|12345|12333|12320|12348|12366|12306|12356|12328|身份证|户口|户籍|居住证|高考|中考|学籍|三甲|社区卫生服务中心|乡镇卫生院|国家免疫规划|医保目录|个人养老金|企业年金|契税|房产证|不动产登记|业委会|网贷|裁判文书|法律援助|劳动监察|人社|民政|妇联|残联|退役军人|低保|特困|救助站|宅基地|备案|见义勇为/;
+const CN_TEL = /(打|拨|拨打|叫|呼叫|报)\s*(110|119|120|122)|(110|119|120|122)\s*(报警|火警|急救|救护|调度|接警)|110\/120/;
+// 没有逐条对应时，按节指到马来西亚篇里相近的节
+const NEAR = { 5: [1, 2, 3], 7: [3, 6], 8: [7, 8], 9: [7], 12: [2], 13: [8], 14: [8], 15: [7], 16: [4], 17: [4, 3], 18: [2], 19: [6], 20: [4], 24: [4], 25: [3], 27: [6, 4], 29: [4], 33: [4, 6] };
+const byKey = new Map(entries.map(e => [`${e.s}-${e.n}`, e]));
+if (myCount) {
+  for (const e of entries) {
+    if (e.region === 'my') {
+      // 对不上号的映射直接丢掉，免得点过去是空的
+      e.replaces = (e.replaces || []).filter(k => byKey.has(k));
+      for (const k of e.replaces) (byKey.get(k).my ||= []).push(`${e.s}-${e.n}`);
+      if (!e.replaces.length) delete e.replaces;
+      continue;
+    }
+    const text = [e.title, e.human, e.cost].join('\n');
+    if (e.my || CN_SYS.test(text)) e.region = 'cn';
+    else e.region = 'gen';
+    if (CN_TEL.test(text)) e.tel = 1;
+    if (e.region === 'cn' && !e.my && NEAR[e.s]) e.near = NEAR[e.s].map(n => n + MY_OFFSET);
+  }
+}
+
 for (const e of entries) {
   const cs = (COST_W.money[e.money] ?? 0) + (COST_W.time[e.time] ?? 0) + (COST_W.will[e.will] ?? 0);
   e.ratio = ratioOf(cs, e.level);
@@ -103,6 +146,7 @@ for (const e of entries) {
   e.note = e.note ? splitGain(e.note) : [];
   e.src = e.src ? splitSrc(e.src) : [];
   if (!e.who.length) delete e.who;
+  delete e.file;
 }
 
 // ---------- 术语表 ----------
@@ -149,8 +193,13 @@ const version = {
   source: UPSTREAM,
 };
 
+const orig = entries.filter(e => e.region !== 'my');
 const stats = {
   entries: entries.length,
+  my: myCount,
+  orig: orig.length,
+  cn: orig.filter(e => e.region === 'cn').length,
+  mapped: orig.filter(e => e.my).length,
   A: entries.filter(e => e.grade === 'A').length,
   B: entries.filter(e => e.grade === 'B').length,
   C: entries.filter(e => e.grade === 'C').length,
@@ -165,4 +214,4 @@ const description = between('# 高性价比人生指南', '[![')
 const out = { version, stats, description, sections: sections.map(({ file, ...s }) => s), entries, glossary, docs };
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify(out));
-console.log(`已生成 ${OUT}：${sections.length} 节，${entries.length} 条（A ${stats.A} / B ${stats.B} / C ${stats.C}，极高 ${stats.top}），术语 ${glossary.length} 条，长文 ${docs.length} 篇，上游 ${commit.slice(0, 7)}`);
+console.log(`已生成 ${OUT}：${sections.length} 节，${entries.length} 条，其中马来西亚篇 ${myCount} 条、原书 ${stats.orig} 条（讲中国制度的 ${stats.cn} 条，有对应 ${stats.mapped} 条）（A ${stats.A} / B ${stats.B} / C ${stats.C}，极高 ${stats.top}），术语 ${glossary.length} 条，长文 ${docs.length} 篇，上游 ${commit.slice(0, 7)}`);

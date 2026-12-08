@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">人生指南</string>
-    <string name="title_activity_main">人生指南</string>
+    <string name="app_name">人生指南 MY</string>
+    <string name="title_activity_main">人生指南 - 马来西亚版本</string>
     <string name="package_name">io.github.kai706.howtolivebetter</string>
     <string name="custom_url_scheme">io.github.kai706.howtolivebetter</string>
 </resources>

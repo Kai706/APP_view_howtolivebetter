@@ -1,6 +1,6 @@
 // 离线缓存：第一次打开时把页面和全书正文存下来，之后断网也能看。
 // 页面和正文先走网络（拿到最新的），网络不通再用缓存；带哈希的静态资源直接用缓存。
-const CACHE = 'htlb-v1';
+const CACHE = 'htlb-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './data/book.json', './icons/icon-192.png', './icons/icon.svg'];
 
 self.addEventListener('install', ev => {

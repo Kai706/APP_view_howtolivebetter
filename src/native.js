@@ -1,6 +1,6 @@
 // 和手机系统打交道的几件事：分享、复制、保存文件。在 App 里走 Capacitor 插件，在浏览器里走网页接口。
 import { Capacitor } from '@capacitor/core';
-import { plain } from './data.js';
+import { plain, refLabel } from './data.js';
 import { toast } from './ui.jsx';
 
 export const isNative = () => Capacitor.isNativePlatform();
@@ -31,9 +31,10 @@ export async function shareText({ title, text, url }) {
 }
 
 export const shareEntry = e => shareText({
-  title: `${plain(e.title)}（高性价比人生指南第 ${e.s} 节第 ${e.n} 条）`,
+  title: `${plain(e.title)}（人生指南 - 马来西亚版本，${refLabel(e)}）`,
   text: plain(e.human || ''),
-  url: `${UPSTREAM_SITE}#e-${e.s}-${e.n}`,
+  // 马来西亚篇只在这个 App 里有，没有可以分享的网址
+  url: e.region === 'my' ? undefined : `${UPSTREAM_SITE}#e-${e.s}-${e.n}`,
 });
 
 export async function saveFile(name, text) {

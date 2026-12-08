@@ -10,6 +10,13 @@ const strip = s => String(s || '')
 export const plain = strip;
 export const keyOf = e => `${e.s}-${e.n}`;
 
+// 马来西亚篇的节号在数据里是 101 起（免得跟原书的 1 到 35 撞号），显示时减回去
+export const MY_OFFSET = 100;
+export const isMy = n => +n > MY_OFFSET;
+export const secNo = n => (isMy(n) ? +n - MY_OFFSET : +n);
+export const secLabel = n => (isMy(n) ? `马来西亚篇第 ${secNo(n)} 节` : `原书第 ${n} 节`);
+export const refLabel = e => `${secLabel(e.s)}第 ${e.n} 条`;
+
 export function loadData() {
   if (DATA) return Promise.resolve(DATA);
   if (pending) return pending;
@@ -26,8 +33,10 @@ export function loadData() {
         bySec.get(e.s)?.push(e);
       });
       const secs = new Map(d.sections.map(s => [s.n, s]));
+      const mySections = d.sections.filter(s => isMy(s.n));
+      const origSections = d.sections.filter(s => !isMy(s.n));
       const docs = new Map(d.docs.map(x => [x.slug, x]));
-      DATA = { ...d, items, bySec, secs, docsBy: docs };
+      DATA = { ...d, items, bySec, secs, docsBy: docs, mySections, origSections };
       return DATA;
     })
     .catch(err => { pending = null; throw err; });
@@ -56,7 +65,9 @@ export const COST_LEVEL = {
 export const LEVEL_N = { '小': 1, '中': 2, '大': 3 };
 
 // ---------- 检索 ----------
+export const REGION = { my: '马来西亚篇', gen: '原书：哪里都适用', cn: '原书：讲中国制度的' };
 export const FILTERS = [
+  { id: 'region', name: '范围', field: 'region', opts: Object.entries(REGION) },
   { id: 'ratio', name: '性价比', field: 'ratio', opts: [['极高', '极高'], ['高', '高'], ['一般', '一般']] },
   { id: 'grade', name: '证据', field: 'grade', opts: [['A', 'A 级'], ['B', 'B 级'], ['C', 'C 级']] },
   { id: 'lens', name: '换回什么', field: 'lens', opts: Object.entries(LENS) },
@@ -94,7 +105,8 @@ export function search(d, q, f) {
 
 // 今天这一条：按日期固定挑一条性价比极高或高的，同一天打开看到的是同一条
 export function dailyPick(d, offset = 0) {
-  const pool = d.entries.filter(e => e.ratio === '极高' || (e.ratio === '高' && e.grade === 'A'));
+  // 马来西亚篇里性价比不差的，加上原书里哪里都适用、性价比极高的；讲中国制度的不推
+  const pool = d.entries.filter(e => e.region === 'my' ? e.ratio !== '一般' : e.region !== 'cn' && e.ratio === '极高');
   const day = new Date();
   const stamp = `${day.getFullYear()}-${day.getMonth() + 1}-${day.getDate()}`;
   let h = 2166136261;

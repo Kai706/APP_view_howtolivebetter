@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { search, FILTERS, WHO_LABEL } from '../data.js';
+import { search, FILTERS, WHO_LABEL, secLabel } from '../data.js';
 import { go } from '../router.js';
 import { EntryRow, LongList, Icon, Empty } from '../ui.jsx';
 
@@ -60,7 +60,7 @@ export function Search({ d, route }) {
       <div class="search-bar">
         <label class="search-box">
           <Icon.search />
-          <input ref={input} type="search" enterkeyhint="search" placeholder="搜关键词，如 押金、血压" value={text}
+          <input ref={input} type="search" enterkeyhint="search" placeholder="搜关键词，如 KWSP、血压" value={text}
             onInput={ev => setText(ev.currentTarget.value)} aria-label="搜索全书" />
           {text && <button type="button" class="icon-btn small" aria-label="清空" onClick={() => { setText(''); input.current?.focus(); }}><Icon.close /></button>}
         </label>
@@ -88,7 +88,7 @@ export function Search({ d, route }) {
             </div>
             <select class="sec-select" value={f.sec || ''} onChange={ev => setF(o => ({ ...o, sec: ev.currentTarget.value || undefined }))} aria-label="限定在某一节">
               <option value="">全部 {d.sections.length} 节</option>
-              {d.sections.map(s => <option value={s.n}>第 {s.n} 节 {s.title}</option>)}
+              {d.sections.map(s => <option value={s.n}>{secLabel(s.n)} {s.title}</option>)}
             </select>
           </fieldset>
           <div class="filters-foot">
@@ -102,11 +102,11 @@ export function Search({ d, route }) {
         <div class="active-chips">
           {chips.map(([k, v, label]) => <button type="button" class="chip on" onClick={() => toggle(k, v)}>{label}<Icon.close /></button>)}
           {f.dispute && <button type="button" class="chip on" onClick={() => setF(o => ({ ...o, dispute: false }))}>有争议<Icon.close /></button>}
-          {f.sec && <button type="button" class="chip on" onClick={() => setF(o => ({ ...o, sec: undefined }))}>第 {f.sec} 节<Icon.close /></button>}
+          {f.sec && <button type="button" class="chip on" onClick={() => setF(o => ({ ...o, sec: undefined }))}>{secLabel(f.sec)}<Icon.close /></button>}
         </div>
       )}
 
-      <p class="count" aria-live="polite">{text || active ? `找到 ${results.length} 条` : `全书 ${results.length} 条，输入关键词或打开筛选`}</p>
+      <p class="count" aria-live="polite">{text || active ? `找到 ${results.length} 条` : `全部 ${results.length} 条，马来西亚篇排在前面。输入关键词或打开筛选`}</p>
 
       {results.length
         ? <div class="list"><LongList items={results} render={e => <EntryRow e={e} terms={terms} showSec />} /></div>

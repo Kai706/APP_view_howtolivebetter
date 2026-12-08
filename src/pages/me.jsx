@@ -111,14 +111,26 @@ export function About({ d }) {
     <div class="page about">
       <TopBar title="关于" backTo="/me" />
       <article class="doc">
-        <h1>高性价比人生指南</h1>
+        <h1>人生指南 - 马来西亚版本</h1>
+        <p>这个 App 里有两部分内容。一部分是《高性价比人生指南》原书，{d.stats.orig} 条，按中国大陆的情况写的。另一部分是马来西亚篇，{d.stats.my} 条，按马来西亚的法律、机构和价钱另写的，写给马来西亚公民。</p>
+
+        <h2>马来西亚篇是怎么来的</h2>
+        <p>马来西亚篇不是原书作者写的。它是这个 App 的主人请 AI 助手 Claude 整理的，写法照原书的格式：每条写明花掉什么、换回什么、证据等级和来源。内容分八节：公积金、报税、援助和债务、看病、热带的病、打工的权利、消费和租房维权、路上和诈骗。</p>
+        <p>数字核对到 2026 年 12 月，主要来自公积金局、内陆税收局、卫生部、社险机构这些官方机构的公布，和 Bernama、The Star、Malay Mail 等媒体对官方数字的报道。来源里带网址的可以点开核对；只写了法律或机构名称、没有网址的，是整理时没有找到可以直接引用的页面，请到官方网站查原文。</p>
+        <p>援助金额、税务减免、最低工资这些每年跟着预算案变。沙巴和砂拉越的劳工法、土地法和半岛不一样，马来西亚篇主要按半岛的规定写。这部分没有经过律师、医生或会计师审阅。</p>
+
+        <h2>原书里讲中国制度的条目</h2>
+        <p>原书有 {d.stats.cn} 条的标题或正文讲到中国的法律、机构、热线、医保社保这些制度。打开这些条目时，上面会有提示，其中 {d.stats.mapped} 条指到了马来西亚篇里对应的条目，其余的指到相近的一节。这个标记是按关键词自动判断的，会有漏掉和误标的。原书里的金额都是人民币。</p>
+        <p>原书里运动、饮食、睡眠、急救手法这些内容在哪里都适用，没有改动。</p>
+
+        <h2>原书简介</h2>
         {d.description.split('\n').map(p => <p><Rich text={p} xref={false} /></p>)}
 
         <h2>证据分级</h2>
         <ul>
-          <li><b>A 级</b>：有具体数字可查，出处是荟萃分析、大型队列或随机分组试验；法律和政策类条目指引到了法条或官方文件原文。全书 {d.stats.A} 条。</li>
-          <li><b>B 级</b>：有研究支持，但说不出确切数字，或只有小样本、单项研究。全书 {d.stats.B} 条。</li>
-          <li><b>C 级</b>：作者经验或公认做法，没有直接文献。全书 {d.stats.C} 条。</li>
+          <li><b>A 级</b>：有具体数字可查，出处是荟萃分析、大型队列或随机分组试验；法律和政策类条目指引到了法条或官方文件原文。两部分合计 {d.stats.A} 条。</li>
+          <li><b>B 级</b>：有研究支持，但说不出确切数字，或只有小样本、单项研究。合计 {d.stats.B} 条。</li>
+          <li><b>C 级</b>：作者经验或公认做法，没有直接文献。合计 {d.stats.C} 条。</li>
         </ul>
         <p>A 级只说明数字有出处可核，不说明一定是因果。印章实心是 A，空心是 B，虚线是 C。</p>
 
@@ -126,14 +138,14 @@ export function About({ d }) {
         <p>每条按「换回什么」分成换寿命、换钱、换时间精力、换人身自由四类，不同类之间不比较。好处大、三项成本（花钱、花时间、要毅力）都在最低档的是极高；好处大、成本不高，或好处中等、成本都在最低档的是高；其余是一般。这一档是作者的判断，不是证据，和证据等级互不影响。「一般」不等于不该做。</p>
 
         <h2>内容版本</h2>
-        <p>正文取自上游仓库，最后更新于 {date}（提交 <a href={`${v.source}/commit/${v.commit}`} target="_blank" rel="noopener">{v.commit.slice(0, 7)}</a>）。App 每次重新打包都会拉取最新正文；网页版每天自动更新。{isNative() ? '安卓 App 要下载新版本才能拿到新内容。' : ''}</p>
+        <p>原书正文取自上游仓库，最后更新于 {date}（提交 <a href={`${v.source}/commit/${v.commit}`} target="_blank" rel="noopener">{v.commit.slice(0, 7)}</a>）。每次重新打包 App 都会拉取原书最新的正文。马来西亚篇放在这个 App 自己的仓库里，要手动更新。{isNative() ? '安卓 App 要下载新版本才能拿到新内容。' : ''}</p>
 
         <h2>出处和许可</h2>
-        <p>书的作者是 <a href="https://github.com/eternity4719" target="_blank" rel="noopener">eternity4719</a>，原文在 <a href={v.source} target="_blank" rel="noopener">github.com/eternity4719/HowToLiveBetter</a>，正文按 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY 4.0</a> 发布。本 App 只改了排版和阅读方式，没有改动正文的字。生活自查的题目和拆段规则取自上游（MIT 许可）。</p>
-        <p>这个 App 是读者做的非官方版本，内容可能落后于原仓库，有出入的以原仓库中文原文为准。App 的源码在 <a href={APP_REPO} target="_blank" rel="noopener">{APP_REPO.replace('https://', '')}</a>，按 MIT 许可发布。</p>
+        <p>原书的作者是 <a href="https://github.com/eternity4719" target="_blank" rel="noopener">eternity4719</a>，原文在 <a href={v.source} target="_blank" rel="noopener">github.com/eternity4719/HowToLiveBetter</a>，正文按 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY 4.0</a> 发布。这个 App 没有改动原书正文的字，只在讲中国制度的条目上加了提示。生活自查的题目和拆段规则取自上游（MIT 许可）。</p>
+        <p>这个 App 是读者做的非官方版本，和原书作者无关。原书内容可能落后于原仓库，有出入的以原仓库中文原文为准。App 的源码在 <a href={APP_REPO} target="_blank" rel="noopener">{APP_REPO.replace('https://', '')}</a>，按 MIT 许可发布。</p>
 
         <h2>免责</h2>
-        <p>书里的内容可能过时，也可能有错。不少政策各地执行不一样。真去办事、看病、打官司时，以当地部门、医生和律师的说法为准。发现正文写错了，请到原仓库提 issue。</p>
+        <p>两部分内容都可能过时，也可能有错。真去办事、看病、打官司时，以官方机构、医生和律师的说法为准。原书正文写错了，请到原仓库提 issue；马来西亚篇写错了，改这个 App 仓库里 content/my 下面的文件。</p>
       </article>
     </div>
   );

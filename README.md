@@ -2,21 +2,41 @@
 
 <img src="public/icons/icon-192.png" width="96" alt="App 图标">
 
-# 高性价比人生指南 · App
+# 人生指南 - 马来西亚版本
 
-把 [eternity4719/HowToLiveBetter](https://github.com/eternity4719/HowToLiveBetter)（《高性价比人生指南》）整理成一个手机 App。<br>
-785 条建议，每条写明花掉什么、换回什么、证据有多硬。断网也能看。
+把 [eternity4719/HowToLiveBetter](https://github.com/eternity4719/HowToLiveBetter)（《高性价比人生指南》）整理成一个手机 App，再加上一部按马来西亚情况另写的马来西亚篇。<br>
+马来西亚篇 112 条加原书 785 条，每条写明花掉什么、换回什么、证据有多硬。断网也能看。
 
 **[下载安卓 APK](https://github.com/Kai706/APP_view_howtolivebetter/releases/latest)**
 
-<img src="docs/screenshots/today.png" width="200" alt="今天这一条"> <img src="docs/screenshots/entry.png" width="200" alt="条目页"> <img src="docs/screenshots/search.png" width="200" alt="检索"> <img src="docs/screenshots/shelf.png" width="200" alt="书架">
+<img src="docs/screenshots/launch.png" width="160" alt="开场"> <img src="docs/screenshots/today.png" width="160" alt="今天这一条"> <img src="docs/screenshots/shelf.png" width="160" alt="书架"> <img src="docs/screenshots/entry.png" width="160" alt="条目页"> <img src="docs/screenshots/search.png" width="160" alt="检索">
 
 </div>
+
+## 马来西亚篇
+
+原书按中国大陆的情况写，法律、机构、热线和金额在马来西亚用不上。这个 App 多了一部马来西亚篇，写给马来西亚公民，放在 [`content/my/`](content/my) 里，格式和原书一样：
+
+| 节 | 讲什么 | 条数 |
+| --- | --- | --- |
+| 1. 公积金（KWSP） | 三个户口、退休要攒多少、i-Saraan 和 i-Suri 的政府配款、受益人提名 | 13 |
+| 2. 报税（LHDN） | MyTax 的期限和流程，各项减免怎么用齐 | 15 |
+| 3. 援助、存款和债务 | STR、SARA、BUDI95、PIDM、eCCRIS、AKPK、遗产和提名 | 15 |
+| 4. 看病、体检和戒烟 | 政府诊所收费、免费体检和筛查、医药卡、mQuit、心理热线 | 14 |
+| 5. 蚊子、烟霾和水灾后的病 | 骨痛热症、烟霾、热浪、鼠尿病、狗猫咬伤 | 9 |
+| 6. 打工的权利 | Employment Act、最低工资、裁员补偿、不公平解雇、PERKESO | 18 |
+| 7. 买东西、租房和维权 | 消费者仲裁庭、小额索赔、FMOS、新房保修、租约、法律援助 | 10 |
+| 8. 路上、诈骗和紧急情况 | 999、997、15999，摩托和安全带，常见骗局，水灾 | 18 |
+
+- 原书里讲中国制度的条目（按关键词自动标出，约 230 条）打开时会有提示，并指到马来西亚篇里对应的条目或相近的一节；提到 110、119、120 的会提示马来西亚打 999。原书正文一个字没改。
+- 检索时可以按范围筛：只看马来西亚篇、只看原书里哪里都适用的、只看讲中国制度的。
+- 马来西亚篇**不是原书作者写的**，是请 AI 助手 Claude 整理的，数字核对到 2026 年 12 月，没有经过律师、医生或会计师审阅。来源里带网址的可以点开核对；只写了法律或机构名称的，请到官方网站查原文。援助金额、税务减免每年会变；沙巴、砂拉越的劳工法和半岛不一样，这里主要按半岛写。
+- 想改或者加条目，直接改 `content/my/` 下面的 markdown，条目上方的 `<!-- 对应原书: 19-20 -->` 表示它对应原书第 19 节第 20 条。
 
 ## 能做什么
 
 - **今天这一条**：每天从性价比高、证据硬的条目里挑一条，打开就看到「说人话」和这笔账。
-- **书架**：35 节就是 35 本小书，每本有自己的封面颜色和阅读进度，「接着读」直接从上次停下的地方继续。9 篇长文和术语表也都在。
+- **书架**：马来西亚篇 8 节加原书 35 节，一节就是一本小书，每本有自己的封面颜色和阅读进度，「接着读」直接从上次停下的地方继续。9 篇长文和术语表也都在。
 - **检索和筛选**：搜关键词，按性价比、证据等级、换回什么（寿命、钱、时间、人身自由）、花不花钱、花多少时间、要不要毅力、适用人群筛，几个条件能叠着用。
 - **每条一本账**：左边「花掉」（钱、时间、毅力各几格），右边「换回」（换什么、好处多大、性价比），证据等级是一枚印章：实心 A、空心 B、虚线 C。
 - **条目之间点得动**：正文里「见第 8 节第 17 条」这种指路，点一下就在底部弹出那一条，不用跳走。
