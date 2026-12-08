@@ -1,0 +1,194 @@
+// 通用小部件：证据印章、成本格子、条目行、账目表、顶栏、底栏、弹层、提示
+import { useEffect, useState } from 'preact/hooks';
+import { getData, plain, LENS, MONEY, WILL, COST_LEVEL, LEVEL_N, GRADE_TEXT, WHO_LABEL } from './data.js';
+import { entryHref, secHref, back } from './router.js';
+import { usePeek, closePeek } from './peek.js';
+import { useStore, PLAN_NAME } from './store.js';
+import { Rich } from './text.jsx';
+
+// ---------- 图标 ----------
+const P = { fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+export const Icon = {
+  today: () => <svg viewBox="0 0 24 24" {...P}><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /><path d="M9.5 15l2 2 3.5-4" /></svg>,
+  toc: () => <svg viewBox="0 0 24 24" {...P}><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" /><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6" /></svg>,
+  search: () => <svg viewBox="0 0 24 24" {...P}><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>,
+  check: () => <svg viewBox="0 0 24 24" {...P}><path d="M9 6h11M9 12h11M9 18h11" /><path d="M3.5 6l1.3 1.3L7 5M3.5 12l1.3 1.3L7 11M3.5 18l1.3 1.3L7 17" /></svg>,
+  me: () => <svg viewBox="0 0 24 24" {...P}><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z" /></svg>,
+  back: () => <svg viewBox="0 0 24 24" {...P}><path d="M15 5l-7 7 7 7" /></svg>,
+  star: ({ on }) => <svg viewBox="0 0 24 24" {...P} fill={on ? 'currentColor' : 'none'}><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" /></svg>,
+  share: () => <svg viewBox="0 0 24 24" {...P}><path d="M12 15V4M8 8l4-4 4 4" /><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7" /></svg>,
+  filter: () => <svg viewBox="0 0 24 24" {...P}><path d="M4 6h16M7 12h10M10 18h4" /></svg>,
+  close: () => <svg viewBox="0 0 24 24" {...P}><path d="M6 6l12 12M18 6L6 18" /></svg>,
+  next: () => <svg viewBox="0 0 24 24" {...P}><path d="M9 5l7 7-7 7" /></svg>,
+  info: () => <svg viewBox="0 0 24 24" {...P}><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5.5M12 7.6v.1" /></svg>,
+};
+
+// ---------- 证据印章：A 实心、B 空心、C 虚线，强弱看填充不看颜色 ----------
+export function Seal({ grade, size = 'm' }) {
+  return <span class={`seal seal-${grade} seal-${size}`} title={`证据 ${grade} 级：${GRADE_TEXT[grade] || ''}`} aria-label={`证据 ${grade} 级`}>{grade}</span>;
+}
+
+// 三格计量：花掉的钱/时间/毅力，亮几格就是第几档
+export function Gauge({ n, of = 3, kind }) {
+  return <span class={`gauge gauge-${kind}`} aria-hidden="true">{Array.from({ length: of }, (_, i) => <i class={i < n ? 'on' : ''} />)}</span>;
+}
+
+export function RatioTag({ ratio }) {
+  if (!ratio) return null;
+  return <span class={`tag ratio ratio-${{ '极高': 3, '高': 2, '一般': 1 }[ratio]}`}>性价比{ratio}</span>;
+}
+
+export function WhoTag({ who }) {
+  if (!who || !who.length) return null;
+  return <span class="tag who">适用：{who.map(g => g.map(v => WHO_LABEL[v] || v).join('且')).join('、')}</span>;
+}
+
+// ---------- 条目行：列表里用 ----------
+export function EntryRow({ e, terms, showSec = false, note }) {
+  const st = useStore();
+  const plan = st.plan[e.key]?.v;
+  return (
+    <a class={`row ${showSec ? 'with-sec' : ''}`} href={entryHref(e.s, e.n)}>
+      {!showSec && <span class="row-no">{e.n}</span>}
+      <div class="row-body">
+        {showSec && <div class="row-ref">第 {e.s} 节第 {e.n} 条</div>}
+        <h3 class="row-title"><Rich text={e.title} xref={false} terms={terms} /></h3>
+        {e.human && <p class="row-human"><Rich text={e.human} xref={false} terms={terms} /></p>}
+        <div class="row-meta">
+          <RatioTag ratio={e.ratio} />
+          <span class="tag">{LENS[e.lens] || e.lens}</span>
+          <span class="tag">{MONEY[e.money]}</span>
+          {e.will && <span class="tag">{WILL[e.will]}</span>}
+          {e.dispute && <span class="tag warn">有争议</span>}
+          {st.fav[e.key] && <span class="tag mine">已收藏</span>}
+          {plan && <span class={`tag mine plan-${plan}`}>{PLAN_NAME[plan]}</span>}
+          {note && <span class="tag">{note}</span>}
+        </div>
+      </div>
+      <Seal grade={e.grade} size="s" />
+    </a>
+  );
+}
+
+// 列表太长时分批渲染，滚到底再接着出
+export function LongList({ items, render, step = 40 }) {
+  const [n, setN] = useState(step);
+  useEffect(() => setN(step), [items]);
+  const [sentinel, setSentinel] = useState(null);
+  useEffect(() => {
+    if (!sentinel || n >= items.length) return;
+    const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) setN(v => v + step); }, { rootMargin: '600px' });
+    io.observe(sentinel);
+    return () => io.disconnect();
+  }, [sentinel, n, items]);
+  return <>
+    {items.slice(0, n).map(render)}
+    {n < items.length && <button type="button" class="more" ref={setSentinel} onClick={() => setN(v => v + step)}>再显示 {Math.min(step, items.length - n)} 条</button>}
+  </>;
+}
+
+// ---------- 账目表：花掉 / 换回 ----------
+const SHORT = {
+  money: { '0': '不花钱', '少': '小钱', '多': '大钱' },
+  time: { '少': '顺手', '中': '几小时', '多': '天天花' },
+  will: { '否': '一次就完', '些': '改个习惯', '是': '长期坚持' },
+};
+export function Ledger({ e }) {
+  return (
+    <div class="ledger" role="table" aria-label="这条的账">
+      <div class="ledger-col spend" role="rowgroup">
+        <div class="ledger-h">花掉</div>
+        <div class="ledger-r"><span>钱</span><Gauge kind="spend" n={COST_LEVEL.money[e.money] + 1} /><b>{SHORT.money[e.money] || '—'}</b></div>
+        <div class="ledger-r"><span>时间</span><Gauge kind="spend" n={COST_LEVEL.time[e.time] + 1} /><b>{SHORT.time[e.time] || '—'}</b></div>
+        <div class="ledger-r"><span>毅力</span><Gauge kind="spend" n={COST_LEVEL.will[e.will] + 1} /><b>{SHORT.will[e.will] || '—'}</b></div>
+      </div>
+      <div class="ledger-col gain" role="rowgroup">
+        <div class="ledger-h">换回</div>
+        <div class="ledger-r"><span>换什么</span><b>{(LENS[e.lens] || e.lens || '—').replace(/^换/, '')}</b></div>
+        <div class="ledger-r"><span>好处</span><Gauge kind="gain" n={LEVEL_N[e.level] || 0} /><b>{e.level || '—'}</b></div>
+        <div class="ledger-r"><span>性价比</span><b class={`ratio-text ratio-${{ '极高': 3, '高': 2, '一般': 1 }[e.ratio]}`}>{e.ratio}</b></div>
+      </div>
+    </div>
+  );
+}
+
+// ---------- 顶栏 ----------
+export function TopBar({ title, sub, backTo, right }) {
+  return (
+    <header class="topbar">
+      {backTo !== undefined
+        ? <button type="button" class="icon-btn" aria-label="返回" onClick={() => back(backTo)}><Icon.back /></button>
+        : <span class="topbar-pad" />}
+      <div class="topbar-t">
+        <div class="topbar-title">{title}</div>
+        {sub && <div class="topbar-sub">{sub}</div>}
+      </div>
+      {right || <span class="topbar-pad" />}
+    </header>
+  );
+}
+
+// ---------- 底部标签栏 ----------
+const TABS = [
+  ['', '今天', Icon.today], ['toc', '目录', Icon.toc], ['search', '检索', Icon.search], ['check', '自查', Icon.check], ['me', '我的', Icon.me],
+];
+const TAB_OF = { '': '', toc: 'toc', s: 'toc', doc: 'toc', glossary: 'toc', search: 'search', check: 'check', me: 'me', about: 'me' };
+export function TabBar({ route }) {
+  const cur = route.path[0] === 'e' ? null : TAB_OF[route.path[0] || ''];
+  return (
+    <nav class="tabbar" aria-label="主导航">
+      {TABS.map(([k, name, I]) => (
+        <a href={`#/${k}`} class={cur === k ? 'on' : ''} aria-current={cur === k ? 'page' : undefined}><I /><span>{name}</span></a>
+      ))}
+    </nav>
+  );
+}
+
+// ---------- 指路弹层 ----------
+export function PeekSheet() {
+  const p = usePeek();
+  const d = getData();
+  useEffect(() => {
+    if (!p) return;
+    const on = ev => { if (ev.key === 'Escape') closePeek(); };
+    addEventListener('keydown', on);
+    return () => removeEventListener('keydown', on);
+  }, [p]);
+  if (!p || !d) return null;
+  return (
+    <div class="sheet-wrap" onClick={closePeek}>
+      <div class="sheet" role="dialog" aria-label={p.label} onClick={ev => ev.stopPropagation()}>
+        <div class="sheet-h"><b>{p.label}</b><button type="button" class="icon-btn" aria-label="关闭" onClick={closePeek}><Icon.close /></button></div>
+        <div class="sheet-b">
+          {p.keys.map(k => {
+            if (k[0] === 's') {
+              const s = d.secs.get(+k.slice(1));
+              return <a class="peek-item" href={secHref(s.n)}><small>第 {s.n} 节，共 {s.count} 条</small><strong>{s.title}</strong><span class="go">打开这一节</span></a>;
+            }
+            const e = d.items.get(k);
+            return <a class="peek-item" href={entryHref(e.s, e.n)}>
+              <small>第 {e.s} 节第 {e.n} 条</small>
+              <strong>{plain(e.title)}</strong>
+              {e.human && <p>{plain(e.human)}</p>}
+              <span class="go">打开这一条</span>
+            </a>;
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------- 提示条 ----------
+let toastSet = null;
+export const toast = msg => toastSet && toastSet(msg);
+export function Toast() {
+  const [msg, set] = useState('');
+  useEffect(() => { toastSet = set; return () => { toastSet = null; }; }, []);
+  useEffect(() => { if (!msg) return; const t = setTimeout(() => set(''), 2200); return () => clearTimeout(t); }, [msg]);
+  return <div class={`toast ${msg ? 'show' : ''}`} role="status" aria-live="polite">{msg}</div>;
+}
+
+export function Empty({ title, children }) {
+  return <div class="empty"><p class="empty-t">{title}</p>{children}</div>;
+}

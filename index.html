@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>高性价比人生指南</title>
+  <meta name="description" content="《高性价比人生指南》的手机阅读版：785 条建议，每条写明花掉什么、换回什么、证据有多硬。可检索、筛选、收藏、自查，断网也能看。" />
+  <meta name="theme-color" content="#f3f5f2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="人生指南" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <script>
+    // 先按已存的设置定好深浅色和字号，免得载入时闪一下
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('htlb-app-v1') || '{}').settings || {};
+        var dark = s.theme === 'dark' || ((!s.theme || s.theme === 'auto') && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        if (s.font) document.documentElement.dataset.font = s.font;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <noscript>这个 App 要开启 JavaScript 才能用。</noscript>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>

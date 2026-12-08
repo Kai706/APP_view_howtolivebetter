@@ -1,0 +1,35 @@
+{
+  "name": "app-view-howtolivebetter",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "upstream": "git clone --depth 1 https://github.com/eternity4719/HowToLiveBetter.git upstream || git -C upstream pull --depth 1",
+    "data": "node scripts/build-data.mjs",
+    "icons": "node scripts/icons.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "android:sync": "vite build && cap sync android",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/share": "^9.0.2",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1",
+    "@preact/preset-vite": "^2.10.6",
+    "marked": "^18.4.0",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.1"
+  },
+  "description": "《高性价比人生指南》的手机 App：离线阅读、检索筛选、收藏清单、生活自查。网页版 + 安卓 APK。",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  }
+}

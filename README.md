@@ -118,4 +118,3 @@ android/                 安卓工程（Capacitor 9）
 - 这是读者做的非官方版本，内容可能落后于原仓库，有出入的以原仓库中文原文为准。正文写错了请到[原仓库提 issue](https://github.com/eternity4719/HowToLiveBetter/issues)。
 - 书里的内容可能过时，也可能有错，各地政策执行不一样。真去办事、看病、打官司时，以当地部门、医生和律师的说法为准。
 - App 代码按 [MIT](LICENSE) 发布。`scripts/lib/split-items.mjs` 和 `src/selfcheck-data.js` 取自上游仓库，原代码同样是 MIT。
-# APP_view_howtolivebetter

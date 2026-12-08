@@ -1,0 +1,162 @@
+name: 构建网页版和安卓 App
+
+# 三种情况会跑：推送到 main、每天定时（拉取上游最新正文）、在 Actions 页面手动点运行
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 22 * * *'   # 每天北京时间 06:17
+  workflow_dispatch:
+    inputs:
+      force_apk:
+        description: '即使正文没变也重新打包 APK'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  UPSTREAM: https://github.com/eternity4719/HowToLiveBetter.git
+
+jobs:
+  web:
+    name: 网页版
+    runs-on: ubuntu-latest
+    outputs:
+      upstream_sha: ${{ steps.data.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: 拉取上游最新正文并生成数据
+        id: data
+        run: |
+          git clone --depth 1 "$UPSTREAM" upstream
+          echo "sha=$(git -C upstream rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          npm run data -- upstream
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: dist
+          retention-days: 7
+
+  pages:
+    name: 发布到 GitHub Pages
+    needs: web
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  android:
+    name: 安卓 APK
+    needs: web
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UPSTREAM_SHA: ${{ needs.web.outputs.upstream_sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # 定时任务只在上游正文有更新时才重新打包，免得每天发一个一样的 APK
+      - name: 看看要不要重新打包
+        id: need
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] || { [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force_apk }}" != "true" ]; }; then
+            if gh release view latest --json body -q .body 2>/dev/null | grep -q "$UPSTREAM_SHA"; then
+              echo "正文没有变化，跳过打包"
+              echo "build=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "build=true" >> "$GITHUB_OUTPUT"
+
+      - if: steps.need.outputs.build == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.need.outputs.build == 'true'
+        run: npm ci
+      - if: steps.need.outputs.build == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: dist
+      - if: steps.need.outputs.build == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - if: steps.need.outputs.build == 'true'
+        uses: android-actions/setup-android@v3
+      - if: steps.need.outputs.build == 'true'
+        name: 把网页版放进安卓工程
+        run: npx cap sync android
+
+      - if: steps.need.outputs.build == 'true'
+        name: 打包 APK
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.keystore"
+            ./gradlew --no-daemon assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/HowToLiveBetter.apk"
+          else
+            echo "没有配置正式签名，打调试包（用仓库里公开的调试签名）"
+            ./gradlew --no-daemon assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/HowToLiveBetter.apk"
+          fi
+
+      - if: steps.need.outputs.build == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: HowToLiveBetter-apk
+          path: HowToLiveBetter.apk
+
+      - if: steps.need.outputs.build == 'true' && github.ref == 'refs/heads/main'
+        name: 更新「最新版」下载页
+        run: |
+          NOTES=$(cat <<NOTE
+          安卓 App 最新版：下载下面的 **HowToLiveBetter.apk**，在手机上打开安装（第一次要允许「安装未知来源应用」）。
+
+          - App 版本：1.0.${{ github.run_number }}
+          - 正文来自 [eternity4719/HowToLiveBetter](https://github.com/eternity4719/HowToLiveBetter) 的提交 $UPSTREAM_SHA
+          - 打包时间：$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')（北京时间）
+
+          网页版：https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          NOTE
+          )
+          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create latest HowToLiveBetter.apk \
+            --target "$GITHUB_SHA" \
+            --title "最新版 1.0.${{ github.run_number }}" \
+            --notes "$NOTES" \
+            --latest

@@ -1,0 +1,14 @@
+import { defineConfig } from 'vite';
+import preact from '@preact/preset-vite';
+
+// base 用相对路径：同一份构建既能放在 GitHub Pages 的子路径下，也能被 Capacitor 打进安卓 App
+export default defineConfig({
+  base: './',
+  plugins: [preact()],
+  build: {
+    outDir: 'dist',
+    target: 'es2020',
+    sourcemap: false,
+  },
+  server: { host: true },
+});
