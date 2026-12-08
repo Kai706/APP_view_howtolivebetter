@@ -5,6 +5,8 @@ import preact from '@preact/preset-vite';
 export default defineConfig({
   base: './',
   plugins: [preact()],
+  // 打包时间：App 用它判断 GitHub 上有没有比自己新的版本
+  define: { __BUILD_TIME__: JSON.stringify(new Date().toISOString()) },
   build: {
     outDir: 'dist',
     target: 'es2020',

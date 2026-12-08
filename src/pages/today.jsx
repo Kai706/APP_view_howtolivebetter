@@ -4,6 +4,7 @@ import { entryHref, secHref } from '../router.js';
 import { useStore, readIn } from '../store.js';
 import { Seal, RatioTag, Icon, Cover, Progress, toneStyle, EditionStamp } from '../ui.jsx';
 import { Rich } from '../text.jsx';
+import { useUpdate, applyContent } from '../update.js';
 
 const greet = () => {
   const h = new Date().getHours();
@@ -12,6 +13,7 @@ const greet = () => {
 
 export function Today({ d }) {
   const st = useStore();
+  const upd = useUpdate();
   const [offset, setOffset] = useState(0);
   const e = dailyPick(d, offset);
   const sec = d.secs.get(e.s);
@@ -46,6 +48,8 @@ export function Today({ d }) {
     ['#/search?grade=A', '证据最硬', `A 级 ${d.stats.A} 条`, 5],
     ['#/search?will=否&ratio=极高,高', '做一次就完', `${countBy(x => x.will === '否' && x.ratio !== '一般')} 条`, 1],
     ['#/s/108', '出事了先看', '999、997、15999', 4],
+    ['#/s/116', '能领的援助', '别漏掉', 3],
+    ['#/s/112', '遇到警察', '你的权利', 5],
   ];
 
   return (
@@ -57,6 +61,17 @@ export function Today({ d }) {
         </div>
         <a class="avatar" href="#/me" aria-label="我的">我</a>
       </header>
+
+      {upd.app && (
+        <a class="notice" href={upd.app.url} target="_blank" rel="noopener">
+          <span><b>App 有新版本</b><small>点这里下载，装好以后收藏和清单都还在</small></span><Icon.next />
+        </a>
+      )}
+      {upd.content && (
+        <button type="button" class="notice" onClick={applyContent}>
+          <span><b>内容更新了，现在有 {upd.content.entries} 条</b><small>点这里刷新，换成新的内容</small></span><Icon.next />
+        </button>
+      )}
 
       <a class="search-pill" href="#/search?focus=1"><Icon.search /><span>搜 {d.stats.entries} 条建议，如 KWSP、血压</span></a>
 

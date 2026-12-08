@@ -625,3 +625,10 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1
 .field.origin .local-a:first-of-type { margin-top: 0; }
 .sec-hero .cover-my .hibiscus, .cover-my.cover-m .hibiscus { color: color-mix(in srgb, var(--c-ink) 42%, transparent); }
 .sec-hero .cover-my .hibiscus { width: 58%; right: -14%; top: 2%; }
+
+/* 更新提示 */
+.notice { display: flex; align-items: center; gap: .8rem; width: 100%; text-align: left; margin: 0 0 .8rem; padding: .8rem 1rem; border: 0; border-radius: var(--r-md); background: var(--primary); color: var(--on-primary); font: inherit; cursor: pointer; }
+.notice > span { flex: 1; display: flex; flex-direction: column; line-height: 1.45; }
+.notice b { font-size: .95rem; }
+.notice small { font-size: .78rem; opacity: .8; }
+.notice svg { width: 1.1rem; height: 1.1rem; flex: none; }

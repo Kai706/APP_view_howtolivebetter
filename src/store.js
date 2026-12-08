@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 
 const KEY = 'htlb-app-v1';
-const DEFAULT = { fav: {}, plan: {}, read: {}, last: null, recent: [], settings: { theme: 'auto', font: 'm' }, check: {} };
+const DEFAULT = { fav: {}, plan: {}, read: {}, last: null, recent: [], settings: { theme: 'auto', font: 'm', autoUpdate: true }, check: {}, updateChecked: 0 };
 
 let state = DEFAULT;
 try {

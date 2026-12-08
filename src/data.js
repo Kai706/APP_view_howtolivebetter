@@ -1,4 +1,6 @@
 // 载入 book.json，建好索引。全书只有一份数据，载入一次后全 App 共用。
+// App 里带着一份；自动更新下载回来的存在本机，哪份新用哪份。
+import { loadCachedBook, clearCachedBook, builtOf } from './update.js';
 let DATA = null;
 let pending = null;
 
@@ -20,8 +22,16 @@ export const refLabel = e => `${secLabel(e.s)}第 ${e.n} 条`;
 export function loadData() {
   if (DATA) return Promise.resolve(DATA);
   if (pending) return pending;
-  pending = fetch('./data/book.json', { cache: 'no-cache' })
-    .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+  const bundled = fetch('./data/book.json', { cache: 'no-cache' })
+    .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
+  pending = Promise.allSettled([bundled, loadCachedBook()])
+    .then(([b, c]) => {
+      const cached = c.status === 'fulfilled' && c.value?.entries?.length ? c.value : null;
+      if (b.status === 'rejected') { if (cached) return cached; throw b.reason; }
+      if (cached && builtOf(cached) > builtOf(b.value)) return cached;
+      if (cached) clearCachedBook();   // 装了新版 App，里面带的已经比存的新
+      return b.value;
+    })
     .then(d => {
       const items = new Map();
       const bySec = new Map(d.sections.map(s => [s.n, []]));

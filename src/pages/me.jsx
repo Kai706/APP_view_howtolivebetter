@@ -4,6 +4,7 @@ import { useStore, setSetting, exportBackup, importBackup, PLAN } from '../store
 import { TopBar, EntryRow, Empty, Icon, toast } from '../ui.jsx';
 import { saveFile, isNative, copyText } from '../native.js';
 import { Rich } from '../text.jsx';
+import { useUpdate, checkForUpdates, applyContent, fmtDate } from '../update.js';
 
 const TABS = [['fav', '收藏'], ...PLAN, ['recent', '最近读过']];
 const APP_REPO = 'https://github.com/Kai706/APP_view_howtolivebetter';
@@ -11,6 +12,7 @@ const localDate = () => { const d = new Date(); return `${d.getFullYear()}-${Str
 
 export function Me({ d, route }) {
   const st = useStore();
+  const upd = useUpdate();
   const tab = route.query.get('t') || 'fav';
   const fileIn = useRef(null);
   const [panel, setPanel] = useState(null); // null | 'out' | 'in'
@@ -70,6 +72,20 @@ export function Me({ d, route }) {
       </section>
 
       <section class="block settings">
+        <h2 class="block-h">更新</h2>
+        <div class="q">
+          <span class="q-t">自动更新内容</span>
+          <div class="seg">{[[true, '开'], [false, '关']].map(([v, n]) => <button type="button" class={(st.settings.autoUpdate !== false) === v ? 'on' : ''} aria-pressed={(st.settings.autoUpdate !== false) === v} onClick={() => setSetting('autoUpdate', v)}>{n}</button>)}</div>
+        </div>
+        <p class="hint">现在的内容是 {fmtDate(d.version.built)} 的版本，共 {d.stats.entries} 条。打开自动更新后，App 联网时会自己取新的内容，不用重装。{isNative() ? '界面和功能有改动时，会提示你下载新的安装包。' : ''}</p>
+        <div class="btn-row">
+          <button type="button" class="btn" disabled={upd.checking} onClick={async () => { const r = await checkForUpdates(d, true); toast(r.error || (r.content || r.app ? '找到更新了' : '已经是最新的')); }}>{upd.checking ? '正在检查' : '现在检查'}</button>
+          {upd.content && <button type="button" class="btn primary" onClick={applyContent}>刷新，用新内容</button>}
+          {upd.app && <a class="btn primary" href={upd.app.url} target="_blank" rel="noopener">下载新版 App</a>}
+        </div>
+      </section>
+
+      <section class="block settings">
         <h2 class="block-h">备份</h2>
         <p class="hint">换手机或清理数据之前，先导出一份。导入时会和现有的收藏、清单合并。</p>
         <div class="btn-row">
@@ -115,7 +131,7 @@ export function About({ d }) {
         <p>这个 App 里有两部分内容。一部分是《高性价比人生指南》原书，{d.stats.orig} 条，按中国大陆的情况写的。另一部分是马来西亚篇，{d.stats.my} 条，按马来西亚的法律、机构和价钱另写的，写给马来西亚公民。</p>
 
         <h2>马来西亚篇是怎么来的</h2>
-        <p>马来西亚篇不是原书作者写的。它是这个 App 的主人请 AI 助手 Claude 整理的，写法照原书的格式：每条写明花掉什么、换回什么、证据等级和来源。内容分八节：公积金、报税、援助和债务、看病、热带的病、打工的权利、消费和租房维权、路上和诈骗。</p>
+        <p>马来西亚篇不是原书作者写的。它是这个 App 的主人请 AI 助手 Claude 整理的，写法照原书的格式：每条写明花掉什么、换回什么、证据等级和来源。内容分 {d.mySections.length} 节，从公积金、报税、看病、打工的权利，到买车买房、结婚离婚、遇到警察时的权利、日常开销和能领的各种援助。</p>
         <p>数字核对到 2026 年 12 月，主要来自公积金局、内陆税收局、卫生部、社险机构这些官方机构的公布，和 Bernama、The Star、Malay Mail 等媒体对官方数字的报道。来源里带网址的可以点开核对；只写了法律或机构名称、没有网址的，是整理时没有找到可以直接引用的页面，请到官方网站查原文。</p>
         <p>援助金额、税务减免、最低工资这些每年跟着预算案变。沙巴和砂拉越的劳工法、土地法和半岛不一样，马来西亚篇主要按半岛的规定写。这部分没有经过律师、医生或会计师审阅。</p>
 
@@ -138,7 +154,7 @@ export function About({ d }) {
         <p>每条按「换回什么」分成换寿命、换钱、换时间精力、换人身自由四类，不同类之间不比较。好处大、三项成本（花钱、花时间、要毅力）都在最低档的是极高；好处大、成本不高，或好处中等、成本都在最低档的是高；其余是一般。这一档是作者的判断，不是证据，和证据等级互不影响。「一般」不等于不该做。</p>
 
         <h2>内容版本</h2>
-        <p>原书正文取自上游仓库，最后更新于 {date}（提交 <a href={`${v.source}/commit/${v.commit}`} target="_blank" rel="noopener">{v.commit.slice(0, 7)}</a>）。每次重新打包 App 都会拉取原书最新的正文。马来西亚篇放在这个 App 自己的仓库里，要手动更新。{isNative() ? '安卓 App 要下载新版本才能拿到新内容。' : ''}</p>
+        <p>原书正文取自上游仓库，最后更新于 {date}（提交 <a href={`${v.source}/commit/${v.commit}`} target="_blank" rel="noopener">{v.commit.slice(0, 7)}</a>）。每次重新打包 App 都会拉取原书最新的正文。马来西亚篇放在这个 App 自己的仓库里。仓库里的内容一更新，App 联网时会自动取回来（可以在「我的」里关掉）。{isNative() ? '安卓 App 要下载新版本才能拿到新内容。' : ''}</p>
 
         <h2>出处和许可</h2>
         <p>原书的作者是 <a href="https://github.com/eternity4719" target="_blank" rel="noopener">eternity4719</a>，原文在 <a href={v.source} target="_blank" rel="noopener">github.com/eternity4719/HowToLiveBetter</a>，正文按 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY 4.0</a> 发布。这个 App 没有改动原书正文的字，只在讲中国制度的条目上加了提示。生活自查的题目和拆段规则取自上游（MIT 许可）。</p>

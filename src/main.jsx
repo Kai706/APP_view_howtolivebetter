@@ -12,6 +12,7 @@ import { Search } from './pages/search.jsx';
 import { Check } from './pages/check.jsx';
 import { Me, About } from './pages/me.jsx';
 import { isNative } from './native.js';
+import { checkForUpdates } from './update.js';
 import { SystemBars, SystemBarsStyle } from '@capacitor/core';
 
 function useTheme() {
@@ -71,7 +72,7 @@ function App() {
   const route = useRoute();
   const [d, setD] = useState(null);
   const [err, setErr] = useState(null);
-  const tryLoad = () => { setErr(null); loadData().then(setD, setErr).finally(splashWhenReady); };
+  const tryLoad = () => { setErr(null); loadData().then(d => { setD(d); setTimeout(() => checkForUpdates(d), 2500); }, setErr).finally(splashWhenReady); };
   useEffect(tryLoad, []);
   // 换页回到顶部（条目页自己处理）
   useEffect(() => { if (route.path[0] !== 'e') scrollTo(0, 0); }, [route.path.join('/')]);

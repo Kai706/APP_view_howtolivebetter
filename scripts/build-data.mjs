@@ -119,7 +119,7 @@ for (const t of toc) parseSection(t, read(t.file));
 const CN_SYS = /全国人大|国务院|民法典|劳动法|劳动合同法|劳动仲裁|仲裁委|消费者权益保护法|治安管理|刑法|道路交通安全法|个人所得税|个税|社保|医保|公积金|五险一金|新农合|城乡居民|养老保险|失业保险金|失业金|生育津贴|工伤认定|工伤保险|经济补偿|N\+1|2N|派出所|公安|居委会|村委会|街道办|法院|检察院|信访|卫健委|药监局|市场监管|银保监|金融监管总局|人民银行|征信中心|存款保险|国家反诈|反诈中心|96110|1231[05]|12345|12333|12320|12348|12366|12306|12356|12328|身份证|户口|户籍|居住证|高考|中考|学籍|三甲|社区卫生服务中心|乡镇卫生院|国家免疫规划|医保目录|个人养老金|企业年金|契税|房产证|不动产登记|业委会|网贷|裁判文书|法律援助|劳动监察|人社|民政|妇联|残联|退役军人|低保|特困|救助站|宅基地|备案|见义勇为/;
 const CN_TEL = /(打|拨|拨打|叫|呼叫|报)\s*(110|119|120|122)|(110|119|120|122)\s*(报警|火警|急救|救护|调度|接警)|110\/120/;
 // 没有逐条对应时，按节指到马来西亚篇里相近的节
-const NEAR = { 5: [1, 2, 3], 7: [3, 6], 8: [7, 8], 9: [7], 12: [2], 13: [8], 14: [8], 15: [7], 16: [4], 17: [4, 3], 18: [2], 19: [6], 20: [4], 24: [4], 25: [3], 27: [6, 4], 29: [4], 33: [4, 6] };
+const NEAR = { 1: [8, 14], 2: [4, 14], 5: [1, 2, 3, 13], 7: [16, 3, 6], 8: [12, 7, 8], 9: [12], 10: [11], 11: [12], 12: [2], 13: [8], 14: [8, 12], 15: [10, 7], 16: [4, 16], 17: [15, 16, 4], 18: [11, 2], 19: [6], 20: [4, 11], 21: [15], 23: [15], 24: [4, 16], 25: [3, 11], 27: [11, 6, 4], 29: [4, 16], 30: [15, 16], 31: [15, 6], 32: [15], 33: [16, 6] };
 const byKey = new Map(entries.map(e => [`${e.s}-${e.n}`, e]));
 if (myCount) {
   for (const e of entries) {
@@ -214,4 +214,6 @@ const description = between('# 高性价比人生指南', '[![')
 const out = { version, stats, description, sections: sections.map(({ file, ...s }) => s), entries, glossary, docs };
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify(out));
+// 自动更新先看这个小文件，有新的才下载整份正文
+writeFileSync(resolve(dirname(OUT), 'version.json'), JSON.stringify({ built: version.built, commit: version.commit, entries: entries.length, my: myCount }));
 console.log(`已生成 ${OUT}：${sections.length} 节，${entries.length} 条，其中马来西亚篇 ${myCount} 条、原书 ${stats.orig} 条（讲中国制度的 ${stats.cn} 条，有对应 ${stats.mapped} 条）（A ${stats.A} / B ${stats.B} / C ${stats.C}，极高 ${stats.top}），术语 ${glossary.length} 条，长文 ${docs.length} 篇，上游 ${commit.slice(0, 7)}`);
