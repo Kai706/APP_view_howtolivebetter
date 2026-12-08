@@ -2,7 +2,7 @@ import { useEffect } from 'preact/hooks';
 import { plain, GRADE_TEXT } from '../data.js';
 import { entryHref, secHref } from '../router.js';
 import { useStore, toggleFav, setPlan, markRead, PLAN } from '../store.js';
-import { TopBar, Seal, Ledger, RatioTag, WhoTag, Icon, Empty, toast } from '../ui.jsx';
+import { TopBar, Seal, Ledger, RatioTag, WhoTag, Icon, Empty, toast, toneStyle } from '../ui.jsx';
 import { Rich } from '../text.jsx';
 import { shareEntry } from '../native.js';
 
@@ -20,10 +20,10 @@ export function Entry({ d, s, n }) {
 
   return (
     <div class="page entry">
-      <TopBar title={`第 ${e.s} 节第 ${e.n} 条`} sub={sec.title} backTo={`/s/${e.s}`}
+      <TopBar title={`第 ${e.n} 条，共 ${list.length} 条`} sub={sec.title} backTo={`/s/${e.s}`} tint={e.s}
         right={<button type="button" class="icon-btn" aria-label="分享" onClick={() => shareEntry(e)}><Icon.share /></button>} />
 
-      <header class="entry-head">
+      <header class="entry-head" style={toneStyle(e.s)}>
         <a class="entry-sec" href={secHref(e.s)}>第 {e.s} 节《{sec.title}》</a>
         <h1><Rich text={e.title} sec={e.s} /></h1>
         <div class="entry-tags">

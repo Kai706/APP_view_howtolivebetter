@@ -4,7 +4,7 @@ import { plain } from '../data.js';
 import { go } from '../router.js';
 import { useStore, setCheck, resetCheck, setPlan } from '../store.js';
 import { PROFILE, GROUPS, MODS, validAge } from '../selfcheck-data.js';
-import { TopBar, EntryRow, toast } from '../ui.jsx';
+import { TopBar, EntryRow, toast, Progress } from '../ui.jsx';
 
 const YN = [['y', '做到了'], ['n', '没做到'], ['s', '跳过']];
 const RANK = { '极高': 0, '高': 1, '一般': 2 }, LV = { '大': 0, '中': 1, '小': 2 }, GR = { A: 0, B: 1, C: 2 }, WL = { '否': 0, '些': 1, '是': 2 };
@@ -39,7 +39,11 @@ export function Check({ d, route }) {
 
   return (
     <div class="page check">
-      <TopBar title="生活自查" sub={profileDone ? `已答 ${answered} / ${active.length} 题` : '先填基本情况'} />
+      <header class="page-title">
+        <h1>生活自查</h1>
+        <p>{profileDone ? `已答 ${answered} / ${active.length} 题` : '先填基本情况，题目会按年龄和家里情况调整'}</p>
+        {profileDone && <span class="check-p"><Progress value={answered} max={active.length} /></span>}
+      </header>
       <p class="lead">回答一组是否题，看看书里哪些事你还没做到：哪一块漏得最多、先做哪几件、哪些一次办完就行。答案只存在这台设备上。</p>
 
       <section class="block">

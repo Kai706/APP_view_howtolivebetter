@@ -34,7 +34,19 @@ export function Me({ d, route }) {
 
   return (
     <div class="page me">
-      <TopBar title="我的" sub="收藏和清单只存在这台设备上" right={<a class="icon-btn" href="#/about" aria-label="关于"><Icon.info /></a>} />
+      <header class="page-title row-title-bar">
+        <h1>我的</h1>
+        <a class="icon-btn" href="#/about" aria-label="关于这个 App"><Icon.info /></a>
+      </header>
+      <div class="profile">
+        <span class="avatar big">我</span>
+        <div class="profile-stats">
+          <span><b>{Object.keys(st.read).filter(k => d.items.has(k)).length}</b>读过</span>
+          <span><b>{Object.keys(st.fav).length}</b>收藏</span>
+          <span><b>{countOf('done')}</b>做到了</span>
+        </div>
+      </div>
+      <p class="hint">收藏、清单和读过的记录只存在这台设备上。</p>
       <div class="tabs" role="tablist">
         {TABS.map(([k, name]) => <button type="button" role="tab" aria-selected={tab === k} class={tab === k ? 'on' : ''} onClick={() => go(`/me?t=${k}`, true)}>{name}<small>{countOf(k)}</small></button>)}
       </div>

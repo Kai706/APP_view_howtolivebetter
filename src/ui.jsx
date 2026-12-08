@@ -21,7 +21,37 @@ export const Icon = {
   close: () => <svg viewBox="0 0 24 24" {...P}><path d="M6 6l12 12M18 6L6 18" /></svg>,
   next: () => <svg viewBox="0 0 24 24" {...P}><path d="M9 5l7 7-7 7" /></svg>,
   info: () => <svg viewBox="0 0 24 24" {...P}><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5.5M12 7.6v.1" /></svg>,
+  play: () => <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>,
+  shuffle: () => <svg viewBox="0 0 24 24" {...P}><path d="M4 7h3.5c4 0 5 10 9 10H20M4 17h3.5c1.6 0 2.7-1.6 3.6-3.4M16.5 7H20M14 9.6c.7-1.4 1.5-2.6 2.5-2.6" /><path d="M18 4.5L20.5 7 18 9.5M18 14.5l2.5 2.5-2.5 2.5" /></svg>,
+  done: () => <svg viewBox="0 0 24 24" {...P}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>,
 };
+
+// ---------- 每一节一种封面颜色（浅底 + 同色深字） ----------
+export const TONES = [
+  ['#f8e3a3', '#6a4d0c'], ['#cdebd9', '#1d5a3e'], ['#ddd7fa', '#3e3490'], ['#f9d2c6', '#883322'],
+  ['#cfe6f7', '#1c4d71'], ['#dee8c8', '#45551e'], ['#f6d4e2', '#792851'], ['#ebe0d3', '#5b4531'],
+];
+export const tone = n => TONES[(n - 1) % TONES.length];
+export const toneStyle = n => ({ '--c-bg': tone(n)[0], '--c-ink': tone(n)[1] });
+
+// 书封：一节就是一本小书
+export function Cover({ s, size = 'm' }) {
+  return (
+    <span class={`cover cover-${size}`} style={toneStyle(s.n)} aria-hidden="true">
+      <span class="cover-no">{s.n}</span>
+      <span class="cover-t">{s.title}</span>
+    </span>
+  );
+}
+
+export function Progress({ value, max, label }) {
+  const pct = max ? Math.round((value / max) * 100) : 0;
+  return (
+    <span class="progress" role="progressbar" aria-valuemin="0" aria-valuemax={max} aria-valuenow={value} aria-label={label || `已读 ${value} / ${max}`}>
+      <i style={{ width: `${pct}%` }} />
+    </span>
+  );
+}
 
 // ---------- 证据印章：A 实心、B 空心、C 虚线，强弱看填充不看颜色 ----------
 export function Seal({ grade, size = 'm' }) {
@@ -47,11 +77,12 @@ export function WhoTag({ who }) {
 export function EntryRow({ e, terms, showSec = false, note }) {
   const st = useStore();
   const plan = st.plan[e.key]?.v;
+  const read = !!st.read[e.key];
   return (
-    <a class={`row ${showSec ? 'with-sec' : ''}`} href={entryHref(e.s, e.n)}>
-      {!showSec && <span class="row-no">{e.n}</span>}
+    <a class={`row ${showSec ? 'with-sec' : ''} ${read ? 'is-read' : ''}`} href={entryHref(e.s, e.n)}>
+      {!showSec && <span class="row-no" title={read ? '读过' : undefined}>{read ? <Icon.done /> : e.n}</span>}
       <div class="row-body">
-        {showSec && <div class="row-ref">第 {e.s} 节第 {e.n} 条</div>}
+        {showSec && <div class="row-ref"><i class="dot" style={{ background: tone(e.s)[0] }} />第 {e.s} 节第 {e.n} 条{read ? '，读过' : ''}</div>}
         <h3 class="row-title"><Rich text={e.title} xref={false} terms={terms} /></h3>
         {e.human && <p class="row-human"><Rich text={e.human} xref={false} terms={terms} /></p>}
         <div class="row-meta">
@@ -113,9 +144,9 @@ export function Ledger({ e }) {
 }
 
 // ---------- 顶栏 ----------
-export function TopBar({ title, sub, backTo, right }) {
+export function TopBar({ title, sub, backTo, right, tint }) {
   return (
-    <header class="topbar">
+    <header class={`topbar ${tint ? 'tinted' : ''}`} style={tint ? toneStyle(tint) : undefined}>
       {backTo !== undefined
         ? <button type="button" class="icon-btn" aria-label="返回" onClick={() => back(backTo)}><Icon.back /></button>
         : <span class="topbar-pad" />}
@@ -130,16 +161,18 @@ export function TopBar({ title, sub, backTo, right }) {
 
 // ---------- 底部标签栏 ----------
 const TABS = [
-  ['', '今天', Icon.today], ['toc', '目录', Icon.toc], ['search', '检索', Icon.search], ['check', '自查', Icon.check], ['me', '我的', Icon.me],
+  ['', '今天', Icon.today], ['toc', '书架', Icon.toc], ['search', '检索', Icon.search], ['check', '自查', Icon.check], ['me', '我的', Icon.me],
 ];
 const TAB_OF = { '': '', toc: 'toc', s: 'toc', doc: 'toc', glossary: 'toc', search: 'search', check: 'check', me: 'me', about: 'me' };
 export function TabBar({ route }) {
   const cur = route.path[0] === 'e' ? null : TAB_OF[route.path[0] || ''];
   return (
     <nav class="tabbar" aria-label="主导航">
-      {TABS.map(([k, name, I]) => (
-        <a href={`#/${k}`} class={cur === k ? 'on' : ''} aria-current={cur === k ? 'page' : undefined}><I /><span>{name}</span></a>
-      ))}
+      <div class="tabbar-in">
+        {TABS.map(([k, name, I]) => (
+          <a href={`#/${k}`} class={cur === k ? 'on' : ''} aria-current={cur === k ? 'page' : undefined}><I /><span>{name}</span></a>
+        ))}
+      </div>
     </nav>
   );
 }

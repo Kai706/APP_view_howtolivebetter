@@ -2,12 +2,14 @@
 import { useEffect, useState } from 'preact/hooks';
 
 const KEY = 'htlb-app-v1';
-const DEFAULT = { fav: {}, plan: {}, last: null, recent: [], settings: { theme: 'auto', font: 'm' }, check: {} };
+const DEFAULT = { fav: {}, plan: {}, read: {}, last: null, recent: [], settings: { theme: 'auto', font: 'm' }, check: {} };
 
 let state = DEFAULT;
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
   if (saved) state = { ...DEFAULT, ...saved, settings: { ...DEFAULT.settings, ...saved.settings } };
+  // 旧版本没有「读过」记录，用最近读过的补上
+  if (!saved?.read) state.read = Object.fromEntries((state.recent || []).map(k => [k, 1]));
 } catch { /* 取不到就用默认值 */ }
 
 const subs = new Set();
@@ -41,7 +43,9 @@ export const setPlan = (key, v) => update(s => {
 });
 export const markRead = key => update(s => ({
   ...s, last: key, recent: [key, ...s.recent.filter(k => k !== key)].slice(0, 30),
+  read: s.read[key] ? s.read : { ...s.read, [key]: Date.now() },
 }));
+export const readIn = (st, list) => list.filter(e => st.read[e.key]).length;
 export const setSetting = (k, v) => update(s => ({ ...s, settings: { ...s.settings, [k]: v } }));
 export const setCheck = (k, v) => update(s => {
   const check = { ...s.check };

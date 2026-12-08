@@ -9,14 +9,14 @@
 
 **[下载安卓 APK](https://github.com/Kai706/APP_view_howtolivebetter/releases/latest)**
 
-<img src="docs/screenshots/today.png" width="200" alt="今天这一条"> <img src="docs/screenshots/entry.png" width="200" alt="条目页"> <img src="docs/screenshots/search.png" width="200" alt="检索"> <img src="docs/screenshots/section.png" width="200" alt="一节的条目">
+<img src="docs/screenshots/today.png" width="200" alt="今天这一条"> <img src="docs/screenshots/entry.png" width="200" alt="条目页"> <img src="docs/screenshots/search.png" width="200" alt="检索"> <img src="docs/screenshots/shelf.png" width="200" alt="书架">
 
 </div>
 
 ## 能做什么
 
 - **今天这一条**：每天从性价比高、证据硬的条目里挑一条，打开就看到「说人话」和这笔账。
-- **按目录读**：35 节，每节先看导读，再一条条往下读。9 篇长文和术语表也都在。
+- **书架**：35 节就是 35 本小书，每本有自己的封面颜色和阅读进度，「接着读」直接从上次停下的地方继续。9 篇长文和术语表也都在。
 - **检索和筛选**：搜关键词，按性价比、证据等级、换回什么（寿命、钱、时间、人身自由）、花不花钱、花多少时间、要不要毅力、适用人群筛，几个条件能叠着用。
 - **每条一本账**：左边「花掉」（钱、时间、毅力各几格），右边「换回」（换什么、好处多大、性价比），证据等级是一枚印章：实心 A、空心 B、虚线 C。
 - **条目之间点得动**：正文里「见第 8 节第 17 条」这种指路，点一下就在底部弹出那一条，不用跳走。

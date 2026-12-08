@@ -31,6 +31,8 @@ export function Search({ d, route }) {
 
   // 从别处带着参数跳进来（比如首页的「只看证据最硬的」）时同步一下
   useEffect(() => { setText(init.text); setF(init.f); }, [route.raw]);
+  // 从首页的搜索框点进来时直接弹出键盘
+  useEffect(() => { if (route.query.get('focus')) input.current?.focus(); }, []);
   useEffect(() => {
     const t = setTimeout(() => {
       const to = toQuery(text, f);
@@ -54,6 +56,7 @@ export function Search({ d, route }) {
 
   return (
     <div class="page search">
+      <header class="page-title"><h1>检索</h1></header>
       <div class="search-bar">
         <label class="search-box">
           <Icon.search />

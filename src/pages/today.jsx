@@ -1,81 +1,127 @@
 import { useState } from 'preact/hooks';
 import { dailyPick, plain, LENS } from '../data.js';
-import { entryHref } from '../router.js';
-import { useStore } from '../store.js';
-import { Seal, Ledger, RatioTag, EntryRow, Icon } from '../ui.jsx';
+import { entryHref, secHref } from '../router.js';
+import { useStore, readIn } from '../store.js';
+import { Seal, RatioTag, Icon, Cover, Progress, toneStyle } from '../ui.jsx';
 import { Rich } from '../text.jsx';
 
-const WEEK = '日一二三四五六';
+const greet = () => {
+  const h = new Date().getHours();
+  return h < 5 ? '夜深了' : h < 11 ? '早上好' : h < 13 ? '中午好' : h < 18 ? '下午好' : '晚上好';
+};
 
 export function Today({ d }) {
   const st = useStore();
   const [offset, setOffset] = useState(0);
   const e = dailyPick(d, offset);
+  const sec = d.secs.get(e.s);
   const now = new Date();
   const last = st.last && d.items.get(st.last);
+  const lastSec = last && d.secs.get(last.s);
+  const lastList = last && d.bySec.get(last.s);
+  const lastNext = last && (lastList[lastList.indexOf(last) + 1] || last);
   const plans = Object.values(st.plan);
   const count = v => plans.filter(p => p.v === v).length;
-  const countBy = (f) => d.entries.filter(f).length;
+  const countBy = f => d.entries.filter(f).length;
+  const totalRead = Object.keys(st.read).filter(k => d.items.has(k)).length;
 
-  const ways = [
-    ['#/search?ratio=极高', '不花钱、不费劲，好处又大', `性价比极高的 ${d.stats.top} 条`],
-    ['#/search?grade=A', '只看证据最硬的', `A 级证据 ${d.stats.A} 条`],
-    ['#/search?will=否&ratio=极高,高', '做一次就完，不用坚持', `${countBy(x => x.will === '否' && x.ratio !== '一般')} 条`],
-    ['#/s/13', '出事了，先做什么', '第 13 节 紧急情况'],
-    ['#/s/7', '没钱的时候怎么活', '第 7 节 救助和补贴'],
-    ['#/search?lens=自由', '哪些事会让人摊上官司', `${countBy(x => x.lens === '自由')} 条`],
+  // 书架：先放没读完的，按顺序
+  const shelf = [...d.sections].sort((a, b) => {
+    const ra = readIn(st, d.bySec.get(a.n)), rb = readIn(st, d.bySec.get(b.n));
+    const fa = ra >= a.count ? 1 : 0, fb = rb >= b.count ? 1 : 0;
+    return fa - fb || a.n - b.n;
+  }).slice(0, 12);
+
+  const quick = [
+    ['#/search?ratio=极高', '性价比极高', `${d.stats.top} 条`, 2],
+    ['#/search?grade=A', '证据最硬', `A 级 ${d.stats.A} 条`, 5],
+    ['#/search?will=否&ratio=极高,高', '做一次就完', `${countBy(x => x.will === '否' && x.ratio !== '一般')} 条`, 1],
+    ['#/s/13', '出事了先看', '第 13 节', 4],
   ];
 
   return (
     <div class="page today">
-      <header class="masthead">
-        <h1>高性价比人生指南</h1>
-        <p>{d.stats.entries} 条建议，每条都算过账：花掉什么，换回什么，证据有多硬。</p>
+      <header class="hello">
+        <div>
+          <p class="hello-hi">{greet()}，{now.getMonth() + 1} 月 {now.getDate()} 日</p>
+          <h1>今天读点什么？</h1>
+        </div>
+        <a class="avatar" href="#/me" aria-label="我的">我</a>
       </header>
 
-      <section class="daily" aria-labelledby="daily-h">
-        <div class="daily-date" id="daily-h">
-          <span class="day">{now.getDate()}</span>
-          <span class="mon">{now.getMonth() + 1} 月<br />星期{WEEK[now.getDay()]}</span>
-          <span class="daily-label">{offset ? '再看一条' : '今天这一条'}</span>
+      <a class="search-pill" href="#/search?focus=1"><Icon.search /><span>搜 {d.stats.entries} 条建议，如 押金、血压</span></a>
+
+      <nav class="lens-chips" aria-label="按换回什么找">
+        {Object.entries(LENS).map(([k, v]) => <a class="chip" href={`#/search?lens=${k}`}>{v}</a>)}
+        <a class="chip" href="#/search?dispute=1">有争议的</a>
+      </nav>
+
+      <section class="feature" style={toneStyle(e.s)} aria-labelledby="feature-t">
+        <div class="feature-top">
+          <span class="feature-label">{offset ? '再来一条' : '今天这一条'}</span>
+          <button type="button" class="icon-btn feature-shuffle" aria-label="换一条" onClick={() => setOffset(o => o + 1)}><Icon.shuffle /></button>
         </div>
-        <a class="daily-card" href={entryHref(e.s, e.n)}>
-          <div class="daily-ref">第 {e.s} 节《{d.secs.get(e.s).title}》第 {e.n} 条</div>
-          <h2 class="daily-title">{plain(e.title)}</h2>
-          <div class="daily-tags"><Seal grade={e.grade} /><RatioTag ratio={e.ratio} /><span class="tag">{LENS[e.lens]}</span></div>
-          <p class="daily-human"><Rich text={e.human} xref={false} /></p>
-          <Ledger e={e} />
+        <a href={entryHref(e.s, e.n)} class="feature-body">
+          <span class="feature-ref">第 {e.s} 节《{sec.title}》第 {e.n} 条</span>
+          <h2 id="feature-t">{plain(e.title)}</h2>
+          <p><Rich text={e.human} xref={false} /></p>
         </a>
-        <div class="daily-actions">
-          <a class="btn primary" href={entryHref(e.s, e.n)}>读这一条的证据</a>
-          <button type="button" class="btn" onClick={() => setOffset(o => o + 1)}>换一条</button>
+        <div class="feature-foot">
+          <Seal grade={e.grade} />
+          <RatioTag ratio={e.ratio} />
+          <span class="tag on-tone">{LENS[e.lens]}</span>
+          <a class="btn dark small" href={entryHref(e.s, e.n)}>读这一条</a>
         </div>
       </section>
 
       {last && (
         <section class="block">
-          <h2 class="block-h">接着读</h2>
-          <EntryRow e={last} showSec />
+          <div class="block-head"><h2>接着读</h2></div>
+          <a class="resume" href={entryHref(lastNext.s, lastNext.n)}>
+            <Cover s={lastSec} size="s" />
+            <span class="resume-b">
+              <small>第 {lastSec.n} 节《{lastSec.title}》</small>
+              <b>{plain(lastNext.title)}</b>
+              <span class="resume-p"><Progress value={readIn(st, lastList)} max={lastSec.count} /><em>{readIn(st, lastList)} / {lastSec.count}</em></span>
+            </span>
+            <span class="play"><Icon.play /></span>
+          </a>
         </section>
       )}
 
       <section class="block">
-        <h2 class="block-h">按需要找</h2>
-        <div class="ways">
-          {ways.map(([href, t, s]) => <a class="way" href={href}><span><b>{t}</b><small>{s}</small></span><Icon.next /></a>)}
+        <div class="block-head"><h2>书架</h2><a href="#/toc">全部 {d.sections.length} 节</a></div>
+        <div class="shelf">
+          {shelf.map(s => {
+            const r = readIn(st, d.bySec.get(s.n));
+            return (
+              <a class="shelf-item" href={secHref(s.n)}>
+                <Cover s={s} />
+                <span class="shelf-meta">{r ? `读了 ${r} / ${s.count}` : `${s.count} 条`}</span>
+              </a>
+            );
+          })}
         </div>
       </section>
 
       <section class="block">
-        <h2 class="block-h">我的清单</h2>
-        <a class="plan-sum" href="#/me">
+        <div class="block-head"><h2>快速找</h2></div>
+        <div class="quick">
+          {quick.map(([href, t, sub, n]) => <a class="quick-item" href={href} style={toneStyle(n)}><b>{t}</b><small>{sub}</small></a>)}
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="block-head"><h2>我的进度</h2><a href="#/me">清单</a></div>
+        <a class="stats" href="#/me">
+          <span><b>{totalRead}</b>读过</span>
           <span><b>{Object.keys(st.fav).length}</b>收藏</span>
-          <span><b>{count('want')}</b>想做</span>
-          <span><b>{count('doing')}</b>在做</span>
+          <span><b>{count('want') + count('doing')}</b>想做和在做</span>
           <span><b>{count('done')}</b>做到了</span>
         </a>
-        <a class="way check-promo" href="#/check">
-          <span><b>生活自查</b><small>回答几十道是否题，看看书里哪些事你还没做到，先做哪几件</small></span><Icon.next />
+        <a class="promo" href="#/check">
+          <span><b>生活自查</b><small>答几十道是否题，找出最该先做的三件事</small></span>
+          <span class="play"><Icon.next /></span>
         </a>
       </section>
 
