@@ -7,7 +7,7 @@
 把 [eternity4719/HowToLiveBetter](https://github.com/eternity4719/HowToLiveBetter)（《高性价比人生指南》）整理成一个手机 App。<br>
 785 条建议，每条写明花掉什么、换回什么、证据有多硬。断网也能看。
 
-**[打开网页版](https://kai706.github.io/APP_view_howtolivebetter/)** · **[下载安卓 APK](https://github.com/Kai706/APP_view_howtolivebetter/releases/latest)**
+**[下载安卓 APK](https://github.com/Kai706/APP_view_howtolivebetter/releases/latest)**
 
 <img src="docs/screenshots/today.png" width="200" alt="今天这一条"> <img src="docs/screenshots/entry.png" width="200" alt="条目页"> <img src="docs/screenshots/search.png" width="200" alt="检索"> <img src="docs/screenshots/section.png" width="200" alt="一节的条目">
 
@@ -30,29 +30,27 @@
 
 **安卓手机**：到 [Releases](https://github.com/Kai706/APP_view_howtolivebetter/releases/latest) 下载 `HowToLiveBetter.apk`，在手机上点开安装。第一次装要在系统设置里允许「安装未知来源应用」。以后有新版本，下载新的 APK 直接覆盖安装，收藏和清单都还在。
 
-**苹果手机和电脑**：打开[网页版](https://kai706.github.io/APP_view_howtolivebetter/)。
+**苹果手机和电脑**：用网页版。`npm run build` 生成的 `dist/` 是纯静态文件，放到任何静态网站托管（GitHub Pages、Cloudflare Pages、Netlify 等）都能用。打开以后：
 - iPhone：用 Safari 打开，点分享按钮，选「添加到主屏幕」。
 - 安卓 Chrome：菜单里选「添加到主屏幕」或「安装应用」。
 - 电脑 Chrome、Edge：地址栏右边的安装图标。
 
-第一次打开要联网，之后断网也能用。
+第一次打开要联网，之后断网也能用（离线缓存需要 https 网址）。
 
 ## 内容怎么保持最新
 
 App 里不手抄正文。每次构建时，GitHub Actions 会先 `git clone` 上游仓库，用 `scripts/build-data.mjs` 把 `README.md`、`book/`、`docs/` 解析成一份 `book.json`，再打包。
 
-- **网页版**每天北京时间 06:17 自动重建一次，上游改了，第二天网页版就跟上。
-- **安卓 APK** 在推送代码时重建；定时任务只在上游正文有变化时才重新打包，发布到 Releases 的「最新版」。
+- **安卓 APK** 在推送代码时重建。另外每天北京时间 06:17 检查一次上游，正文有变化才重新打包，发布到 Releases 的「最新版」。
 - 仓库里的 `public/data/book.json` 只是一份快照，方便本地直接跑起来；线上用的是构建时重新生成的那份。
 
 解析规则跟上游检索页（`index.html` 的 `parseReadme`）一致。性价比三档、超长字段拆段（`scripts/lib/split-items.mjs`）、生活自查的题目（`src/selfcheck-data.js`）都直接取自上游。
 
-## 第一次部署要做的两件事
+## 第一次部署
 
-1. **打开 GitHub Pages**：仓库 Settings → Pages → Build and deployment → Source 选 **GitHub Actions**。
-2. **允许 Actions 写仓库**：Settings → Actions → General → Workflow permissions 选 **Read and write permissions**（发布 APK 到 Releases 要用）。
+到 Actions 页面，选「构建安卓 App」，点 Run workflow 跑一次。跑完以后 Releases 里就有 APK。
 
-然后到 Actions 页面，选「构建网页版和安卓 App」，点 Run workflow 跑一次。跑完以后，网页版地址和 Releases 里的 APK 就都有了。
+如果最后一步「更新最新版下载页」报权限错误，到 Settings → Actions → General → Workflow permissions 选 **Read and write permissions**，再重跑一次。
 
 ### 正式签名（可选）
 

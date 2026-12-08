@@ -387,6 +387,10 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1
 .tabs button.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .tabs button.on small { color: var(--paper); opacity: .7; }
 .hint { font-size: .85rem; color: var(--ink-2); }
+.backup { margin-top: .7rem; }
+.backup textarea { width: 100%; border: 1px solid var(--rule); border-radius: .6rem; background: var(--sheet); color: var(--ink); padding: .6rem .7rem; font: .8rem/1.5 ui-monospace, Menlo, monospace; resize: vertical; }
+.btn.on { border-color: var(--indigo); color: var(--indigo); }
+.btn.danger { border-color: var(--seal); color: var(--seal); }
 
 /* ---------- 长文、关于、术语 ---------- */
 .doc { padding: 1rem 0 0; font-size: .95rem; line-height: 1.85; }

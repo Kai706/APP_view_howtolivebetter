@@ -1,5 +1,5 @@
 // 生活自查：回答一组是否题，看看书里哪些事还没做到、先做哪几件。逻辑照搬上游 selfcheck.html。
-import { useMemo } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import { plain } from '../data.js';
 import { go } from '../router.js';
 import { useStore, setCheck, resetCheck, setPlan } from '../store.js';
@@ -33,6 +33,7 @@ export function Check({ d, route }) {
   const shown = q => modOn(q.g.mod) && (!q.when || (profileDone && q.when(p)));
   const active = groups.flatMap(g => g.qs).filter(shown);
   const answered = active.filter(q => ans[qid(q)]).length;
+  const [arm, setArm] = useState(false);
 
   if (view === 'out') return <Result d={d} active={active} ans={ans} groups={groups} />;
 
@@ -82,7 +83,8 @@ export function Check({ d, route }) {
       })}
 
       <div class="sticky-cta">
-        <button type="button" class="btn" onClick={() => { if (confirm('清空自查的全部答案？')) resetCheck(); }}>清空</button>
+        {/* 不用 confirm()：有些环境（嵌在别的页面里时）会直接拦掉弹窗，改成点两次 */}
+        <button type="button" class={`btn ${arm ? 'danger' : ''}`} onClick={() => { if (arm) { resetCheck(); setArm(false); toast('已清空答案'); } else { setArm(true); setTimeout(() => setArm(false), 3000); } }}>{arm ? '再点一次清空' : '清空'}</button>
         <button type="button" class="btn primary" onClick={() => { go('/check?v=out'); scrollTo(0, 0); }} disabled={!answered}>看结果</button>
       </div>
     </div>

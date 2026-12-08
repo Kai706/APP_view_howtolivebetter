@@ -1,6 +1,6 @@
-name: 构建网页版和安卓 App
+name: 构建安卓 App
 
-# 三种情况会跑：推送到 main、每天定时（拉取上游最新正文）、在 Actions 页面手动点运行
+# 三种情况会跑：推送到 main、每天定时（上游正文有更新才重新打包）、在 Actions 页面手动点运行
 on:
   push:
     branches: [main]
@@ -15,8 +15,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: build-${{ github.ref }}
@@ -27,7 +25,7 @@ env:
 
 jobs:
   web:
-    name: 网页版
+    name: 准备网页文件
     runs-on: ubuntu-latest
     outputs:
       upstream_sha: ${{ steps.data.outputs.sha }}
@@ -45,25 +43,11 @@ jobs:
           echo "sha=$(git -C upstream rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           npm run data -- upstream
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
       - uses: actions/upload-artifact@v4
         with:
           name: web-dist
           path: dist
           retention-days: 7
-
-  pages:
-    name: 发布到 GitHub Pages
-    needs: web
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - id: deploy
-        uses: actions/deploy-pages@v4
 
   android:
     name: 安卓 APK
@@ -101,13 +85,16 @@ jobs:
           name: web-dist
           path: dist
       - if: steps.need.outputs.build == 'true'
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
           cache: gradle
       - if: steps.need.outputs.build == 'true'
         uses: android-actions/setup-android@v3
+        with:
+          # 默认还会装一个叫 tools 的旧包，谷歌已经下架了，装它会直接报错
+          packages: platform-tools
       - if: steps.need.outputs.build == 'true'
         name: 把网页版放进安卓工程
         run: npx cap sync android
@@ -150,8 +137,6 @@ jobs:
           - App 版本：1.0.${{ github.run_number }}
           - 正文来自 [eternity4719/HowToLiveBetter](https://github.com/eternity4719/HowToLiveBetter) 的提交 $UPSTREAM_SHA
           - 打包时间：$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')（北京时间）
-
-          网页版：https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
           NOTE
           )
           gh release delete latest --yes --cleanup-tag 2>/dev/null || true
