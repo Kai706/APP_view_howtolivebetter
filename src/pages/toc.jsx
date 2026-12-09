@@ -31,7 +31,7 @@ export function Toc({ d }) {
         <div class="shelf-grid">{d.mySections.map(book)}</div>
         <div class="group-head">
           <h2>原书</h2>
-          <p>《高性价比人生指南》原文，{d.origSections.length} 节，{d.stats.orig} 条，按中国大陆的情况写的。运动、饮食、急救这些哪里都适用；其中 {d.stats.cn} 条讲的是中国的制度，打开时会提示，并指到马来西亚篇里对应的条目。</p>
+          <p>《高性价比人生指南》里哪里都适用的部分，{d.origSections.length} 节，{d.stats.orig} 条：运动、饮食、睡眠、急救、和人相处这些。原书里讲中国法律、机构和热线的 {d.stats.dropped} 条没有收进来，所以条号会跳。</p>
         </div>
       </>}
       <div class="shelf-grid">{d.origSections.map(book)}</div>

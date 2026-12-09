@@ -632,3 +632,16 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1
 .notice b { font-size: .95rem; }
 .notice small { font-size: .78rem; opacity: .8; }
 .notice svg { width: 1.1rem; height: 1.1rem; flex: none; }
+
+/* 询问是否更新的对话框 */
+.dialog-veil { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1.5rem; background: rgba(12, 14, 26, .5); animation: veil-in .2s ease both; }
+.dialog { width: min(100%, 22rem); padding: 1.5rem 1.4rem 1.2rem; border-radius: var(--r-lg); background: var(--sheet); color: var(--ink); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .5); animation: dialog-in .25s cubic-bezier(.2, .8, .2, 1) both; }
+.dialog .hibiscus { width: 2.4rem; height: 2.4rem; color: var(--seal); stroke-width: 4; margin-bottom: .7rem; }
+.dialog h2 { font: 800 1.25rem/1.4 var(--serif); }
+.dialog p { margin-top: .55rem; font-size: .9rem; line-height: 1.7; color: var(--ink-2); }
+.dialog .dialog-err { color: var(--seal); font-weight: 700; }
+.dialog-btns { display: flex; flex-direction: column; gap: .55rem; margin-top: 1.2rem; }
+.dialog-btns .btn { width: 100%; justify-content: center; text-align: center; }
+@keyframes veil-in { from { opacity: 0; } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .dialog-veil, .dialog { animation: none; } }

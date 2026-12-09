@@ -4,7 +4,7 @@ import { entryHref, secHref } from '../router.js';
 import { useStore, readIn } from '../store.js';
 import { Seal, RatioTag, Icon, Cover, Progress, toneStyle, EditionStamp } from '../ui.jsx';
 import { Rich } from '../text.jsx';
-import { useUpdate, applyContent } from '../update.js';
+import { useUpdate, askAgain } from '../update.js';
 
 const greet = () => {
   const h = new Date().getHours();
@@ -62,14 +62,9 @@ export function Today({ d }) {
         <a class="avatar" href="#/me" aria-label="我的">我</a>
       </header>
 
-      {upd.app && (
-        <a class="notice" href={upd.app.url} target="_blank" rel="noopener">
-          <span><b>App 有新版本</b><small>点这里下载，装好以后收藏和清单都还在</small></span><Icon.next />
-        </a>
-      )}
-      {upd.content && (
-        <button type="button" class="notice" onClick={applyContent}>
-          <span><b>内容更新了，现在有 {upd.content.entries} 条</b><small>点这里刷新，换成新的内容</small></span><Icon.next />
+      {(upd.app || upd.content) && !upd.ask && (
+        <button type="button" class="notice" onClick={askAgain}>
+          <span><b>{upd.app ? 'App 有新版本' : '内容有更新'}</b><small>点这里更新</small></span><Icon.next />
         </button>
       )}
 
@@ -147,7 +142,7 @@ export function Today({ d }) {
         </a>
       </section>
 
-      <p class="fineprint">不用全做：这是一份备选单，不是任务清单，挑走一两条就算数。马来西亚篇是为这个 App 另写的，核对到 2026 年 12 月；原书按中国大陆的情况写。两边都可能过时或有错，真去办事、看病、打官司时，以官方机构、医生和律师的说法为准。</p>
+      <p class="fineprint">不用全做：这是一份备选单，不是任务清单，挑走一两条就算数。马来西亚篇是为这个 App 另写的，核对到 2026 年 12 月；其余取自原书里哪里都适用的部分。两边都可能过时或有错，真去办事、看病、打官司时，以官方机构、医生和律师的说法为准。</p>
     </div>
   );
 }

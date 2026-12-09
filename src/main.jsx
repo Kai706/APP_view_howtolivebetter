@@ -4,7 +4,7 @@ import './styles.css';
 import { loadData } from './data.js';
 import { useRoute } from './router.js';
 import { useStore } from './store.js';
-import { TabBar, PeekSheet, Toast, TopBar, Empty } from './ui.jsx';
+import { TabBar, PeekSheet, Toast, TopBar, Empty, UpdateDialog } from './ui.jsx';
 import { Today } from './pages/today.jsx';
 import { Toc, Section, Doc, Glossary } from './pages/toc.jsx';
 import { Entry } from './pages/entry.jsx';
@@ -72,7 +72,7 @@ function App() {
   const route = useRoute();
   const [d, setD] = useState(null);
   const [err, setErr] = useState(null);
-  const tryLoad = () => { setErr(null); loadData().then(d => { setD(d); setTimeout(() => checkForUpdates(d), 2500); }, setErr).finally(splashWhenReady); };
+  const tryLoad = () => { setErr(null); loadData().then(d => { setD(d); setTimeout(() => checkForUpdates(d), SPLASH_MS + 400); }, setErr).finally(splashWhenReady); };
   useEffect(tryLoad, []);
   // 换页回到顶部（条目页自己处理）
   useEffect(() => { if (route.path[0] !== 'e') scrollTo(0, 0); }, [route.path.join('/')]);
@@ -86,7 +86,8 @@ function App() {
   return <>
     <main class="app" key={route.path[0] || 'home'}><Page d={d} route={route} /></main>
     <TabBar route={route} />
-    <PeekSheet />
+    <UpdateDialog />
+      <PeekSheet />
     <Toast />
   </>;
 }

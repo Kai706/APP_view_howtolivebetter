@@ -10,7 +10,7 @@ export function Entry({ d, s, n }) {
   const e = d.items.get(`${s}-${n}`);
   const st = useStore();
   useEffect(() => { if (e) { markRead(e.key); scrollTo(0, 0); } }, [e?.key]);
-  if (!e) return <div class="page"><TopBar title="找不到这一条" backTo="/toc" /><Empty title={`${secLabel(s)}没有第 ${n} 条`}><p>条目可能改了编号。</p><a href={secHref(s)}>看这一节的全部条目</a></Empty></div>;
+  if (!e) return <div class="page"><TopBar title="找不到这一条" backTo="/toc" /><Empty title={`${secLabel(s)}没有第 ${n} 条`}><p>{isMy(s) ? '条目可能改了编号。' : '原书的这一条可能讲的是中国的制度，这个版本没有收录；也可能是改了编号。'}</p><a href={secHref(s)}>看这一节的全部条目</a></Empty></div>;
   const sec = d.secs.get(e.s);
   const list = d.bySec.get(e.s);
   const i = list.indexOf(e);
@@ -23,7 +23,7 @@ export function Entry({ d, s, n }) {
 
   return (
     <div class="page entry">
-      <TopBar title={`第 ${e.n} 条，共 ${list.length} 条`} sub={sec.title} backTo={`/s/${e.s}`} tint={e.s}
+      <TopBar title={`${i + 1} / ${list.length}`} sub={sec.title} backTo={`/s/${e.s}`} tint={e.s}
         right={<button type="button" class="icon-btn" aria-label="分享" onClick={() => shareEntry(e)}><Icon.share /></button>} />
 
       <header class="entry-head" style={toneStyle(e.s)}>

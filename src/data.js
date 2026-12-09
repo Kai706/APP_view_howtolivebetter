@@ -75,7 +75,7 @@ export const COST_LEVEL = {
 export const LEVEL_N = { '小': 1, '中': 2, '大': 3 };
 
 // ---------- 检索 ----------
-export const REGION = { my: '马来西亚篇', gen: '原书：哪里都适用', cn: '原书：讲中国制度的' };
+export const REGION = { my: '马来西亚篇', gen: '原书' };
 export const FILTERS = [
   { id: 'region', name: '范围', field: 'region', opts: Object.entries(REGION) },
   { id: 'ratio', name: '性价比', field: 'ratio', opts: [['极高', '极高'], ['高', '高'], ['一般', '一般']] },
@@ -116,7 +116,7 @@ export function search(d, q, f) {
 // 今天这一条：按日期固定挑一条性价比极高或高的，同一天打开看到的是同一条
 export function dailyPick(d, offset = 0) {
   // 马来西亚篇里性价比不差的，加上原书里哪里都适用、性价比极高的；讲中国制度的不推
-  const pool = d.entries.filter(e => e.region === 'my' ? e.ratio !== '一般' : e.region !== 'cn' && e.ratio === '极高');
+  const pool = d.entries.filter(e => e.region === 'my' ? e.ratio !== '一般' : e.region !== 'cn' && !e.tel && e.ratio === '极高');
   const day = new Date();
   const stamp = `${day.getFullYear()}-${day.getMonth() + 1}-${day.getDate()}`;
   let h = 2166136261;

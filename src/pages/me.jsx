@@ -4,7 +4,7 @@ import { useStore, setSetting, exportBackup, importBackup, PLAN } from '../store
 import { TopBar, EntryRow, Empty, Icon, toast } from '../ui.jsx';
 import { saveFile, isNative, copyText } from '../native.js';
 import { Rich } from '../text.jsx';
-import { useUpdate, checkForUpdates, applyContent, fmtDate } from '../update.js';
+import { useUpdate, checkForUpdates, fmtDate } from '../update.js';
 
 const TABS = [['fav', '收藏'], ...PLAN, ['recent', '最近读过']];
 const APP_REPO = 'https://github.com/Kai706/APP_view_howtolivebetter';
@@ -74,14 +74,12 @@ export function Me({ d, route }) {
       <section class="block settings">
         <h2 class="block-h">更新</h2>
         <div class="q">
-          <span class="q-t">自动更新内容</span>
+          <span class="q-t">打开时检查更新</span>
           <div class="seg">{[[true, '开'], [false, '关']].map(([v, n]) => <button type="button" class={(st.settings.autoUpdate !== false) === v ? 'on' : ''} aria-pressed={(st.settings.autoUpdate !== false) === v} onClick={() => setSetting('autoUpdate', v)}>{n}</button>)}</div>
         </div>
-        <p class="hint">现在的内容是 {fmtDate(d.version.built)} 的版本，共 {d.stats.entries} 条。打开自动更新后，App 联网时会自己取新的内容，不用重装。{isNative() ? '界面和功能有改动时，会提示你下载新的安装包。' : ''}</p>
+        <p class="hint">现在的内容是 {fmtDate(d.version.built)} 的版本，共 {d.stats.entries} 条。开着的时候，每次打开 App 都会联网看一下有没有新的，有就问你要不要更新。{isNative() ? '内容更新不用重装；界面和功能有改动时，会问你要不要下载新的安装包。' : ''}</p>
         <div class="btn-row">
-          <button type="button" class="btn" disabled={upd.checking} onClick={async () => { const r = await checkForUpdates(d, true); toast(r.error || (r.content || r.app ? '找到更新了' : '已经是最新的')); }}>{upd.checking ? '正在检查' : '现在检查'}</button>
-          {upd.content && <button type="button" class="btn primary" onClick={applyContent}>刷新，用新内容</button>}
-          {upd.app && <a class="btn primary" href={upd.app.url} target="_blank" rel="noopener">下载新版 App</a>}
+          <button type="button" class="btn" disabled={upd.checking} onClick={async () => { const r = await checkForUpdates(d, true); if (r.error) toast(r.error); else if (!r.content && !r.app) toast('已经是最新的'); }}>{upd.checking ? '正在检查' : '现在检查'}</button>
         </div>
       </section>
 
@@ -128,16 +126,15 @@ export function About({ d }) {
       <TopBar title="关于" backTo="/me" />
       <article class="doc">
         <h1>人生指南 - 马来西亚版本</h1>
-        <p>这个 App 里有两部分内容。一部分是《高性价比人生指南》原书，{d.stats.orig} 条，按中国大陆的情况写的。另一部分是马来西亚篇，{d.stats.my} 条，按马来西亚的法律、机构和价钱另写的，写给马来西亚公民。</p>
+        <p>这个 App 里有两部分内容。一部分是马来西亚篇，{d.stats.my} 条，按马来西亚的法律、机构和价钱另写的，写给马来西亚公民。另一部分取自《高性价比人生指南》原书，只留了哪里都适用的 {d.stats.orig} 条。</p>
 
         <h2>马来西亚篇是怎么来的</h2>
         <p>马来西亚篇不是原书作者写的。它是这个 App 的主人请 AI 助手 Claude 整理的，写法照原书的格式：每条写明花掉什么、换回什么、证据等级和来源。内容分 {d.mySections.length} 节，从公积金、报税、看病、打工的权利，到买车买房、结婚离婚、遇到警察时的权利、日常开销和能领的各种援助。</p>
         <p>数字核对到 2026 年 12 月，主要来自公积金局、内陆税收局、卫生部、社险机构这些官方机构的公布，和 Bernama、The Star、Malay Mail 等媒体对官方数字的报道。来源里带网址的可以点开核对；只写了法律或机构名称、没有网址的，是整理时没有找到可以直接引用的页面，请到官方网站查原文。</p>
         <p>援助金额、税务减免、最低工资这些每年跟着预算案变。沙巴和砂拉越的劳工法、土地法和半岛不一样，马来西亚篇主要按半岛的规定写。这部分没有经过律师、医生或会计师审阅。</p>
 
-        <h2>原书里讲中国制度的条目</h2>
-        <p>原书有 {d.stats.cn} 条的标题或正文讲到中国的法律、机构、热线、医保社保这些制度。打开这些条目时，上面会有提示，其中 {d.stats.mapped} 条指到了马来西亚篇里对应的条目，其余的指到相近的一节。这个标记是按关键词自动判断的，会有漏掉和误标的。原书里的金额都是人民币。</p>
-        <p>原书里运动、饮食、睡眠、急救手法这些内容在哪里都适用，没有改动。</p>
+        <h2>原书留下了什么</h2>
+        <p>原书按中国大陆的情况写。标题或正文讲到中国的法律、机构、热线、医保社保这些制度的 {d.stats.dropped} 条没有收进这个 App，留下的是运动、饮食、睡眠、急救手法、和人相处这些在哪里都适用的内容，正文一个字没改，条号也保持原书的，所以会跳号。筛选是按关键词自动做的，会有漏掉和误删的；留下的条目里偶尔还会提到人民币金额或中国的例子。提到 110、119、120 的条目上有提示：在马来西亚打 999。</p>
 
         <h2>原书简介</h2>
         {d.description.split('\n').map(p => <p><Rich text={p} xref={false} /></p>)}
@@ -154,10 +151,10 @@ export function About({ d }) {
         <p>每条按「换回什么」分成换寿命、换钱、换时间精力、换人身自由四类，不同类之间不比较。好处大、三项成本（花钱、花时间、要毅力）都在最低档的是极高；好处大、成本不高，或好处中等、成本都在最低档的是高；其余是一般。这一档是作者的判断，不是证据，和证据等级互不影响。「一般」不等于不该做。</p>
 
         <h2>内容版本</h2>
-        <p>原书正文取自上游仓库，最后更新于 {date}（提交 <a href={`${v.source}/commit/${v.commit}`} target="_blank" rel="noopener">{v.commit.slice(0, 7)}</a>）。每次重新打包 App 都会拉取原书最新的正文。马来西亚篇放在这个 App 自己的仓库里。仓库里的内容一更新，App 联网时会自动取回来（可以在「我的」里关掉）。{isNative() ? '安卓 App 要下载新版本才能拿到新内容。' : ''}</p>
+        <p>原书正文取自上游仓库，最后更新于 {date}（提交 <a href={`${v.source}/commit/${v.commit}`} target="_blank" rel="noopener">{v.commit.slice(0, 7)}</a>）。每次重新打包 App 都会拉取原书最新的正文。马来西亚篇放在这个 App 自己的仓库里。仓库里的内容一更新，下次打开 App 时会问你要不要更新（可以在「我的」里关掉）。{isNative() ? '安卓 App 要下载新版本才能拿到新内容。' : ''}</p>
 
         <h2>出处和许可</h2>
-        <p>原书的作者是 <a href="https://github.com/eternity4719" target="_blank" rel="noopener">eternity4719</a>，原文在 <a href={v.source} target="_blank" rel="noopener">github.com/eternity4719/HowToLiveBetter</a>，正文按 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY 4.0</a> 发布。这个 App 没有改动原书正文的字，只在讲中国制度的条目上加了提示。生活自查的题目和拆段规则取自上游（MIT 许可）。</p>
+        <p>原书的作者是 <a href="https://github.com/eternity4719" target="_blank" rel="noopener">eternity4719</a>，原文在 <a href={v.source} target="_blank" rel="noopener">github.com/eternity4719/HowToLiveBetter</a>，正文按 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY 4.0</a> 发布。这个 App 没有改动留下的条目的正文，只是没有收录讲中国制度的条目。生活自查的题目和拆段规则取自上游（MIT 许可）。</p>
         <p>这个 App 是读者做的非官方版本，和原书作者无关。原书内容可能落后于原仓库，有出入的以原仓库中文原文为准。App 的源码在 <a href={APP_REPO} target="_blank" rel="noopener">{APP_REPO.replace('https://', '')}</a>，按 MIT 许可发布。</p>
 
         <h2>免责</h2>

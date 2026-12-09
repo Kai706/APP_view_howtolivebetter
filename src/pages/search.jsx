@@ -61,7 +61,7 @@ export function Search({ d, route }) {
         <label class="search-box">
           <Icon.search />
           <input ref={input} type="search" enterkeyhint="search" placeholder="搜关键词，如 KWSP、血压" value={text}
-            onInput={ev => setText(ev.currentTarget.value)} aria-label="搜索全书" />
+            onInput={ev => setText(ev.currentTarget.value)} aria-label="搜索全部条目" />
           {text && <button type="button" class="icon-btn small" aria-label="清空" onClick={() => { setText(''); input.current?.focus(); }}><Icon.close /></button>}
         </label>
         <button type="button" class={`btn filter-btn ${active ? 'on' : ''}`} aria-expanded={open} onClick={() => setOpen(o => !o)}>

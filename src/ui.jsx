@@ -1,5 +1,6 @@
 // 通用小部件：证据印章、成本格子、条目行、账目表、顶栏、底栏、弹层、提示
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { useUpdate, dismissAsk, downloadContent, fmtDate } from './update.js';
 import { getData, plain, LENS, MONEY, WILL, COST_LEVEL, LEVEL_N, GRADE_TEXT, WHO_LABEL, isMy, secNo, secLabel, refLabel } from './data.js';
 import { entryHref, secHref, back } from './router.js';
 import { usePeek, closePeek } from './peek.js';
@@ -201,6 +202,40 @@ export function TabBar({ route }) {
 }
 
 // ---------- 指路弹层 ----------
+// 打开 App 时发现有更新，先问一句。App 有新版本时只问这一样，因为新的安装包里已经带着新内容
+export function UpdateDialog() {
+  const u = useUpdate();
+  const first = useRef(null);
+  const open = u.ask && (u.app || u.content);
+  useEffect(() => { if (open) first.current?.focus(); }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = ev => { if (ev.key === 'Escape' && !u.busy) dismissAsk(); };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, [open, u.busy]);
+  if (!open) return null;
+  const app = u.app;
+  return (
+    <div class="dialog-veil" onClick={ev => { if (ev.target === ev.currentTarget && !u.busy) dismissAsk(); }}>
+      <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="upd-t" aria-describedby="upd-d">
+        <Hibiscus />
+        <h2 id="upd-t">{app ? 'App 有新版本，现在下载吗？' : '内容有更新，现在更新吗？'}</h2>
+        <p id="upd-d">{app
+          ? `新的安装包发布于 ${fmtDate(app.date)}。下载后点开安装，收藏和清单都会保留。`
+          : `新的内容是 ${fmtDate(u.content.built)} 的版本${u.content.entries ? `，共 ${u.content.entries} 条` : ''}。只换内容，不用重装，大约 3 MB。`}</p>
+        {u.dlError && <p class="dialog-err" role="alert">{u.dlError}</p>}
+        <div class="dialog-btns">
+          {app
+            ? <a ref={first} class="btn primary" href={app.url} target="_blank" rel="noopener" onClick={dismissAsk}>下载新版本</a>
+            : <button ref={first} type="button" class="btn primary" disabled={u.busy} onClick={downloadContent}>{u.busy ? '正在下载' : '现在更新'}</button>}
+          <button type="button" class="btn" disabled={u.busy} onClick={dismissAsk}>以后再说</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function PeekSheet() {
   const p = usePeek();
   const d = getData();

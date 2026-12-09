@@ -138,6 +138,18 @@ if (myCount) {
   }
 }
 
+// 这个 App 只收马来西亚篇和原书里哪里都适用的条目。原书里讲中国制度的整条不收。
+// 留下的条目保持原书的条号（中间会跳号），这样原书正文里的「第 X 条」和上游网站的链接都还对得上。
+let droppedCn = 0;
+if (myCount) {
+  for (let i = entries.length - 1; i >= 0; i--) if (entries[i].region === 'cn') { entries.splice(i, 1); droppedCn++; }
+  for (const e of entries) { delete e.replaces; delete e.my; delete e.near; }
+  for (let i = sections.length - 1; i >= 0; i--) {
+    sections[i].count = entries.filter(e => e.s === sections[i].n).length;
+    if (!sections[i].count) sections.splice(i, 1);
+  }
+}
+
 for (const e of entries) {
   const cs = (COST_W.money[e.money] ?? 0) + (COST_W.time[e.time] ?? 0) + (COST_W.will[e.will] ?? 0);
   e.ratio = ratioOf(cs, e.level);
@@ -198,8 +210,7 @@ const stats = {
   entries: entries.length,
   my: myCount,
   orig: orig.length,
-  cn: orig.filter(e => e.region === 'cn').length,
-  mapped: orig.filter(e => e.my).length,
+  dropped: droppedCn,
   A: entries.filter(e => e.grade === 'A').length,
   B: entries.filter(e => e.grade === 'B').length,
   C: entries.filter(e => e.grade === 'C').length,
@@ -216,4 +227,4 @@ mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify(out));
 // 自动更新先看这个小文件，有新的才下载整份正文
 writeFileSync(resolve(dirname(OUT), 'version.json'), JSON.stringify({ built: version.built, commit: version.commit, entries: entries.length, my: myCount }));
-console.log(`已生成 ${OUT}：${sections.length} 节，${entries.length} 条，其中马来西亚篇 ${myCount} 条、原书 ${stats.orig} 条（讲中国制度的 ${stats.cn} 条，有对应 ${stats.mapped} 条）（A ${stats.A} / B ${stats.B} / C ${stats.C}，极高 ${stats.top}），术语 ${glossary.length} 条，长文 ${docs.length} 篇，上游 ${commit.slice(0, 7)}`);
+console.log(`已生成 ${OUT}：${sections.length} 节，${entries.length} 条，其中马来西亚篇 ${myCount} 条、原书留下 ${stats.orig} 条（讲中国制度的 ${stats.dropped} 条没有收）（A ${stats.A} / B ${stats.B} / C ${stats.C}，极高 ${stats.top}），术语 ${glossary.length} 条，长文 ${docs.length} 篇，上游 ${commit.slice(0, 7)}`);
